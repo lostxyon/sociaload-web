@@ -204,6 +204,26 @@
       .btn-download{background:var(--ok);color:#fff;flex:1 1 220px}
       .btn-download:hover{filter:brightness(1.07)}
       .result-note{color:var(--ink-3);font-size:.85rem;margin-top:12px}
+      /* playable preview — sits where the small thumbnail was, at the top of the result */
+      .preview{
+        margin-bottom:16px;border-radius:14px;overflow:hidden;
+        border:1px solid var(--line);background:#000;
+      }
+      .preview[hidden]{display:none}
+      .preview video{
+        width:100%;max-height:480px;display:block;background:#000;
+        object-fit:contain;
+      }
+      .preview img{width:100%;max-height:480px;display:block;object-fit:contain;background:#000}
+      .preview img[hidden],.preview video[hidden],.preview audio[hidden]{display:none}
+      .preview audio{width:100%;display:block;padding:14px;background:var(--surface-2)}
+      .preview-caption{
+        display:flex;align-items:center;gap:7px;
+        padding:9px 12px;background:var(--surface-2);color:var(--ink-2);
+        font-size:.82rem;font-weight:600;border-top:1px solid var(--line);
+      }
+      .preview-caption svg{width:15px;height:15px;flex:none;color:var(--brand)}
+      .btn-download.is-downloading{opacity:.75;cursor:progress}
     </style>
   </head>
   <body>
@@ -310,6 +330,15 @@
           <div class="status" id="statusBox" role="status" aria-live="polite"></div>
 
           <div class="result" id="resultPanel">
+            <div class="preview" id="previewBox" hidden>
+              <video id="previewVideo" controls playsinline preload="metadata"></video>
+              <img id="previewImage" alt="" hidden />
+              <audio id="previewAudio" controls preload="metadata" hidden></audio>
+              <div class="preview-caption">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10 8 6 4-6 4V8Z" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="9"/></svg>
+                <span data-i18n="previewHint">Preview — ketuk putar untuk menonton di sini</span>
+              </div>
+            </div>
             <div class="result-head">
               <img class="thumb" id="resThumb" alt="" />
               <div class="thumb-fallback" id="resThumbFallback">
@@ -753,6 +782,9 @@
             stFail:"Media tidak bisa diambil. Pastikan postingan bersifat publik — konten privat atau yang dibatasi umur tidak bisa diunduh tanpa login.",
             noteApp:"Pengambilan file untuk platform ini dijalankan lewat aplikasi SociaLoad Android (gratis). Ketuk “Unduh Sekarang” untuk mengambil aplikasinya dari GitHub.",
             noteReady:"File diambil langsung dari sumbernya ke perangkatmu. Hormati hak cipta pemilik konten — gunakan untuk keperluan pribadi.",
+            previewHint:"Preview — ketuk putar untuk menonton di sini",
+            downloading:"Mengunduh…", downloadDone:"Unduhan dimulai — file langsung tersimpan ke perangkatmu.",
+            downloadFail:"Unduhan langsung gagal — koneksi atau sumber file menolak. Coba lagi, atau pakai aplikasi SociaLoad Android.",
             metaBy:"oleh", metaId:"ID konten"
           },
           en: {
@@ -835,6 +867,9 @@
             stFail:"The media couldn't be fetched. Make sure the post is public — private or age-restricted content can't be downloaded without login.",
             noteApp:"Fetching files for this platform runs through the SociaLoad Android app (free). Tap “Download Now” to get the app from GitHub.",
             noteReady:"The file is fetched directly from its source to your device. Respect the owner's copyright — personal use only.",
+            previewHint:"Preview — tap play to watch it here",
+            downloading:"Downloading…", downloadDone:"Download started — the file is saved straight to your device.",
+            downloadFail:"Direct download failed — the connection or file source refused it. Try again, or use the SociaLoad Android app.",
             metaBy:"by", metaId:"Content ID"
           }
         };
@@ -995,6 +1030,50 @@
           x:'<svg viewBox="0 0 24 24" class="logo-mono"><path d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.41l-5.8-7.58-6.64 7.58H.47l8.6-9.83L0 1.15h7.59l5.24 6.93zm-1.29 19.5h2.04L6.49 3.24H4.3z"/></svg>',
           terabox:'<svg viewBox="0 0 24 24" fill="#2F7BFF"><path d="M12 1.8 21 6.7v10.6l-9 4.9-9-4.9V6.7zm0 2.3L5.2 7.8 12 11.5l6.8-3.7zM5 9.9v6.3l6 3.27v-6.3zm14 0-6 3.27v6.3l6-3.27z"/></svg>'
         };
+        function stopPreview(){
+          ["previewVideo","previewAudio"].forEach(function(id){
+            var el = $(id);
+            if(el){ try{ el.pause(); }catch(e){} el.removeAttribute("src"); try{ el.load(); }catch(e){} }
+          });
+          var img = $("previewImage"); if(img) img.removeAttribute("src");
+          var box = $("previewBox"); if(box) box.hidden = true;
+        }
+        function updatePreview(){
+          var box = $("previewBox"), video = $("previewVideo"),
+              img = $("previewImage"), audio = $("previewAudio");
+          if(!box || !state.media){ if(box) box.hidden = true; return; }
+          var cover = state.media.cover || "";
+          var mode = "none", src = "";
+          if(state.format === "photo"){
+            src = (state.media.images && state.media.images.length) ? state.media.images[0] : cover;
+            if(src) mode = "image";
+          } else if(state.format === "mp3"){
+            src = state.media.music || "";
+            if(src) mode = "audio"; else if(cover){ src = cover; mode = "image"; }
+          } else {
+            src = mediaUrlFor() || "";
+            if(src) mode = "video"; else if(cover){ src = cover; mode = "image"; }
+          }
+          video.hidden = mode !== "video";
+          img.hidden = mode !== "image";
+          audio.hidden = mode !== "audio";
+          if(mode === "video"){
+            if(video.getAttribute("src") !== src) video.src = src;
+            if(cover) video.setAttribute("poster", cover); else video.removeAttribute("poster");
+          } else { try{ video.pause(); }catch(e){} video.removeAttribute("src"); try{ video.load(); }catch(e){} }
+          if(mode === "image"){ img.src = src; img.alt = (state.media.title || state.platform.name || ""); }
+          else img.removeAttribute("src");
+          if(mode === "audio"){ if(audio.getAttribute("src") !== src) audio.src = src; }
+          else { try{ audio.pause(); }catch(e){} audio.removeAttribute("src"); try{ audio.load(); }catch(e){} }
+          box.hidden = mode === "none";
+          /* preview replaces the small thumbnail — hide it to avoid showing the same image twice */
+          var thumb = $("resThumb"), fb = $("resThumbFallback");
+          if(mode !== "none"){
+            thumb.classList.remove("show"); thumb.style.display = "none"; fb.style.display = "none";
+          } else {
+            thumb.style.display = ""; fb.style.display = "";
+          }
+        }
         function refreshResult(){
           $("resPlatform").textContent = state.platform.name;
           var logoEl = $("resPlatformLogo");
@@ -1014,6 +1093,7 @@
           $("qualityField").style.display = state.format === "mp4" ? "" : "none";
           $("resultNote").textContent = state.media ? t("noteReady") : t("noteApp");
           resultPanel.classList.add("show");
+          updatePreview();
         }
         function mediaUrlFor(){
           if(!state.media) return null;
@@ -1036,12 +1116,15 @@
             if(state.platform) refreshResult();
           });
         });
-        $("qualitySel").addEventListener("change", function(){ if(state.platform) $("filenameInput").value = suggestName(); });
+        $("qualitySel").addEventListener("change", function(){
+          if(state.platform){ $("filenameInput").value = suggestName(); updatePreview(); }
+        });
 
         $("dlForm").addEventListener("submit", function(ev){
           ev.preventDefault();
           var raw = (urlInput.value || "").trim();
           resultPanel.classList.remove("show");
+          stopPreview();
           state.media = null;
           if(!raw){ setStatus("err", t("stEmpty")); urlInput.focus(); return; }
           var u;
@@ -1075,15 +1158,41 @@
 
         $("downloadBtn").addEventListener("click", function(){
           var target = mediaUrlFor();
-          if(target){
-            var a = document.createElement("a");
-            a.href = target;
-            a.download = ($("filenameInput").value || suggestName()).trim() || suggestName();
-            a.target = "_blank"; a.rel = "noopener";
-            document.body.appendChild(a); a.click(); a.remove();
-          } else {
+          if(!target){
             window.open("https://github.com/lostxyon/SociaLoad/releases/latest", "_blank", "noopener");
+            return;
           }
+          var btn = $("downloadBtn");
+          if(btn.disabled) return;
+          var filename = (($("filenameInput").value || suggestName()).trim() || suggestName());
+          var label = btn.querySelector("span");
+          var oldLabel = label ? label.textContent : "";
+          btn.disabled = true; btn.classList.add("is-downloading");
+          if(label) label.textContent = t("downloading");
+          /* Download in-page as a blob so the browser saves the file directly
+             instead of navigating to / playing the CDN video page. */
+          function saveBlob(blob){
+            var objUrl = URL.createObjectURL(blob);
+            var a = document.createElement("a");
+            a.href = objUrl; a.download = filename;
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(function(){ URL.revokeObjectURL(objUrl); }, 4000);
+            setStatus("ok", t("downloadDone"));
+          }
+          function restore(){
+            btn.disabled = false; btn.classList.remove("is-downloading");
+            if(label) label.textContent = oldLabel;
+          }
+          fetch(target)
+            .then(function(r){ if(!r.ok) throw new Error("http " + r.status); return r.blob(); })
+            .then(function(blob){
+              if(!blob || !blob.size) throw new Error("empty");
+              saveBlob(blob); restore();
+            })
+            .catch(function(){
+              restore();
+              setStatus("err", t("downloadFail"));
+            });
         });
 
         $("pasteBtn").addEventListener("click", function(){
@@ -1095,6 +1204,7 @@
         });
         $("clearBtn").addEventListener("click", function(){
           urlInput.value = ""; clearStatus();
+          stopPreview();
           resultPanel.classList.remove("show"); highlightChip(null);
           state.platform = null; state.media = null; urlInput.focus();
         });
