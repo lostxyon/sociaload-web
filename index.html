@@ -786,6 +786,8 @@
             noteIgBlocked:"Semua sumber cadangan Instagram sudah dicoba tapi Instagram sedang memblokirnya dari web. Ketuk “Unduh Sekarang” untuk mencoba sekali lagi, tunggu beberapa saat lalu ulangi, atau gunakan aplikasi SociaLoad Android untuk link ini.",
             stTeraBlocked:"Link TeraBox-nya terdeteksi, tapi daftar file di dalamnya belum bisa dibaca dari web — TeraBox sering membatasi halaman berbagi untuk browser. Pastikan link-nya link berbagi publik (formatnya …/s/…), lalu coba lagi, atau pakai aplikasi SociaLoad Android yang mesin unduhnya lebih kuat untuk TeraBox.",
             noteTeraBlocked:"Link TeraBox terdeteksi. Ketuk “Unduh Sekarang” untuk mencoba mengambil file-nya sekali lagi, pastikan link-nya link berbagi publik, atau gunakan aplikasi SociaLoad Android untuk link ini.",
+            stFbBlocked:"File Facebook untuk link ini belum bisa diambil dari web (semua sumber cadangan sudah dicoba). Pastikan videonya bersifat publik — video dari grup privat, profil pribadi, atau postingan yang dibatasi tidak bisa diunduh tanpa login. Coba lagi beberapa saat lagi, atau pakai aplikasi SociaLoad Android yang mesin unduhnya lebih kuat untuk Facebook.",
+            noteFbBlocked:"Semua sumber cadangan Facebook sudah dicoba tapi file-nya belum bisa diambil dari web. Ketuk “Unduh Sekarang” untuk mencoba sekali lagi, pastikan videonya publik, atau gunakan aplikasi SociaLoad Android untuk link ini.",
             noteIg:"File Instagram ini diunduh langsung di web — tanpa masuk aplikasi Instagram dan tanpa login. Ketuk “Unduh Sekarang”, file langsung tersimpan ke perangkatmu. Kalau sekali gagal, ketuk tombolnya sekali lagi (sumber cadangannya akan dicoba otomatis).",
             noteReady:"File diambil langsung dari sumbernya ke perangkatmu. Hormati hak cipta pemilik konten — gunakan untuk keperluan pribadi.",
             previewHint:"Preview — ketuk putar untuk menonton di sini",
@@ -877,6 +879,8 @@
             noteIgBlocked:"Every Instagram backup source was tried, but Instagram is blocking them from the web right now. Tap “Download Now” to try once more, wait a bit and retry, or use the SociaLoad Android app for this link.",
             stTeraBlocked:"Your TeraBox link was detected, but its file list couldn't be read from the web — TeraBox often restricts share pages for browsers. Make sure it's a public share link (it looks like …/s/…), then try again, or use the SociaLoad Android app, whose download engine is stronger for TeraBox.",
             noteTeraBlocked:"Your TeraBox link was detected. Tap “Download Now” to try fetching its file once more, make sure it's a public share link, or use the SociaLoad Android app for this link.",
+            stFbBlocked:"The Facebook file for this link couldn't be fetched from the web (every backup source was tried). Make sure the video is public — videos from private groups, personal profiles, or restricted posts can't be downloaded without logging in. Try again in a little while, or use the SociaLoad Android app, whose download engine is stronger for Facebook.",
+            noteFbBlocked:"Every Facebook backup source was tried, but the file couldn't be fetched from the web yet. Tap “Download Now” to try once more, make sure the video is public, or use the SociaLoad Android app for this link.",
             noteIg:"This Instagram file downloads right here on the web — no Instagram app, no login. Tap “Download Now” and the file saves straight to your device. If it fails once, tap it again (a backup source is tried automatically).",
             noteReady:"The file is fetched directly from its source to your device. Respect the owner's copyright — personal use only.",
             previewHint:"Preview — tap play to watch it here",
@@ -910,7 +914,7 @@
           { id:"tiktok",    name:"TikTok",    hosts:["tiktok.com"] },
           { id:"instagram", name:"Instagram", hosts:["instagram.com","instagr.am"] },
           { id:"youtube",   name:"YouTube",   hosts:["youtube.com","youtu.be"] },
-          { id:"facebook",  name:"Facebook",  hosts:["facebook.com","fb.watch","fb.com"] },
+          { id:"facebook",  name:"Facebook",  hosts:["facebook.com","fb.watch","fb.com","fb.me"] },
           { id:"pinterest", name:"Pinterest", hosts:["pinterest.com","pin.it"] },
           { id:"x",         name:"X",         hosts:["x.com","twitter.com"] },
           { id:"terabox",   name:"TeraBox",   hosts:["terabox.com","1024terabox.com","1024tera.com","mirrobox.com","nephobox.com","freemb.com","teraboxapp.com","terabox.app","terabox.link","teraboxlink.com","terabox.club","terabox.fun","gibibox.com","goaibox.com","momerybox.com","teraboxhd.com","terasharelink.com","teraboxdrive.com","dubox.com"] }
@@ -1000,6 +1004,15 @@
               info.meta = info.id ? (t("metaId") + ": " + info.id) : "";
             } else if(platform.id === "facebook"){
               info.title = "Facebook";
+              var fid = u.searchParams.get("v") || "";
+              if(!fid){
+                var fm = path.match(/\/(?:videos|reel|reels|watch|posts)\/(\d+)/) || path.match(/\/share\/[rv]\/([A-Za-z0-9_-]+)/);
+                if(fm) fid = fm[1];
+              }
+              if(!fid && u.hostname.replace(/^www\./,"").replace(/^m\./,"") === "fb.watch"){
+                fid = path.split("/").filter(Boolean)[0] || "";
+              }
+              if(fid){ info.id = fid; info.code = fid; info.meta = t("metaId") + ": " + fid; }
             } else if(platform.id === "terabox"){
               info.title = "TeraBox";
               var surl = u.searchParams.get("surl") || "";
@@ -1357,6 +1370,55 @@
             .then(function(m){ return m || (alt !== code ? tryApi(alt) : null); })
             .then(function(m){ return m || tryPage(); });
         }
+        /* Facebook previously had NO file resolver at all: Analyze only
+           fetched noembed metadata (a title/cover, never a file URL), so
+           the result panel lit up but Download ALWAYS failed — exactly
+           the "Facebook gabisa" report. Give it the same chain as
+           Instagram, all public and no-login:
+           1) Cobalt engine instances (direct file URL)
+           2) VKrDownloader API (direct file URL)
+           3) Facebook's own video-plugin embed page, the post page
+              itself, and the mbasic variant, read through the
+              CORS-proxy chain, scanning og:/JSON/fbcdn media tags. */
+        function resolveFacebook(url, info){
+          var sources = [
+            "https://www.facebook.com/plugins/video.php?href=" + encodeURIComponent(url) + "&show_text=false",
+            url
+          ];
+          try{
+            var mu = new URL(url);
+            if(/(^|\.)facebook\.com$/.test(mu.hostname)){
+              var mb = "https://mbasic.facebook.com" + mu.pathname + mu.search;
+              if(sources.indexOf(mb) === -1) sources.push(mb);
+            }
+          }catch(e){}
+          function trySource(i){
+            if(i >= sources.length) return null;
+            return fetchTextViaProxy(sources[i], 12000)
+              .then(function(html){
+                var m = mediaFromAnyHtml(html);
+                if(!m) throw new Error("no media in source");
+                /* A lone cover photo is not the video — keep looking. */
+                if(!m.videoHd && !(m.images && m.images.length) && i < sources.length - 1) throw new Error("cover only");
+                return m;
+              })
+              .catch(function(){ return trySource(i + 1); });
+          }
+          function withMeta(m){
+            if(!m) return null;
+            if(m.title && m.cover) return m;
+            return resolveMeta(url).then(function(meta){
+              if(!m.title) m.title = meta.title || "";
+              if(!m.author) m.author = meta.author || "";
+              if(!m.cover) m.cover = meta.cover || "";
+              return m;
+            }).catch(function(){ return m; });
+          }
+          return resolveViaCobalt(url)
+            .then(function(m){ return m || resolveViaVkr(url); })
+            .then(function(m){ return m || trySource(0); })
+            .then(withMeta);
+        }
         function extFor(fmt){ return fmt === "mp3" ? "mp3" : (fmt === "photo" ? "jpg" : "mp4"); }
         function slugifyTitle(s){
           if(!s) return "";
@@ -1510,7 +1572,17 @@
             jobs.push(resolveInstagram(u.href, state.info).then(function(m){ if(m) state.media = m; }).catch(function(){}));
           } else if(platform.id === "terabox"){
             jobs.push(resolveTerabox(u.href, state.info).then(function(m){ if(m) state.media = m; }).catch(function(){}));
-          } else if(platform.id === "youtube" || platform.id === "facebook" || platform.id === "x" || platform.id === "pinterest"){
+          } else if(platform.id === "facebook"){
+            jobs.push(resolveFacebook(u.href, state.info).then(function(m){
+              if(m){ state.media = m; return; }
+              /* Resolver chain found no file — keep the old metadata-only
+                 panel (title/cover) so the user still sees the post, and
+                 Download will re-run the full chain on tap. */
+              return resolveMeta(u.href).then(function(mm){
+                state.media = { title:mm.title, author:mm.author, cover:mm.cover, images:[] };
+              }).catch(function(){});
+            }).catch(function(){}));
+          } else if(platform.id === "youtube" || platform.id === "x" || platform.id === "pinterest"){
             jobs.push(resolveMeta(u.href).then(function(m){
               state.media = { title:m.title, author:m.author, cover:m.cover, images:[] };
             }).catch(function(){}));
@@ -1533,6 +1605,12 @@
                  list from the web — say that instead of a fake "ready". */
               setStatus("err", t("stTeraBlocked"));
               $("resultNote").textContent = t("noteTeraBlocked");
+            } else if(platform.id === "facebook"){
+              /* Detected, but every Facebook source was blocked or the
+                 post isn't public — say that instead of a fake "ready".
+                 The Download button still re-runs the whole chain. */
+              setStatus("err", t("stFbBlocked"));
+              $("resultNote").textContent = t("noteFbBlocked");
             } else {
               setStatus("ok", t("stOkBasic"));
             }
@@ -1587,6 +1665,14 @@
                 return t3;
               });
             }
+            if(state.platform && state.platform.id === "facebook" && state.info){
+              return resolveFacebook(state.url, state.info).then(function(m){
+                if(m){ state.media = m; refreshResult(); }
+                var t4 = mediaUrlFor();
+                if(!t4) throw new Error("still no file");
+                return t4;
+              });
+            }
             throw new Error("no file");
           }).then(doDownload).then(function(){ restore(); })
             .catch(function(){
@@ -1597,6 +1683,9 @@
               } else if(state.platform && state.platform.id === "terabox" && !mediaUrlFor()){
                 setStatus("err", t("stTeraBlocked"));
                 $("resultNote").textContent = t("noteTeraBlocked");
+              } else if(state.platform && state.platform.id === "facebook" && !mediaUrlFor()){
+                setStatus("err", t("stFbBlocked"));
+                $("resultNote").textContent = t("noteFbBlocked");
               } else {
                 setStatus("err", t("downloadFail"));
               }
