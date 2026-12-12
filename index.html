@@ -1,0 +1,969 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="SociaLoad Web — unduh video, audio, dan foto dari TikTok, Instagram, YouTube, Facebook, Pinterest, X, dan TeraBox. Gratis, tanpa login." />
+    <link rel="icon" href="data:," />
+    <title>SociaLoad Web — Downloader Media Sosial</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --bg:#f6f8fc; --bg-soft:#eef2f9; --surface:#ffffff; --surface-2:#f1f5fb;
+        --ink:#0f1c2e; --ink-2:#42556e; --ink-3:#7186a0;
+        --line:#dde6f0; --line-strong:#c8d5e6;
+        --brand:#1f6bff; --brand-strong:#0f56db; --brand-soft:#e3edff;
+        --ok:#0e9f6e; --ok-soft:#e2f6ec; --warn:#d97706; --warn-soft:#fdf0dc;
+        --err:#dc2626; --err-soft:#fdecec;
+        --shadow:0 10px 30px rgba(15,40,80,.08);
+        --radius:18px;
+      }
+      html[data-theme="dark"]{
+        --bg:#0a1220; --bg-soft:#0e1930; --surface:#111e33; --surface-2:#16263f;
+        --ink:#eef4fc; --ink-2:#b3c4da; --ink-3:#7e93ad;
+        --line:#22334d; --line-strong:#2f4767;
+        --brand:#4d8dff; --brand-strong:#6ea3ff; --brand-soft:#1a2f52;
+        --ok:#2fbf8f; --ok-soft:#123527; --warn:#e8a33d; --warn-soft:#3a2a10;
+        --err:#f87171; --err-soft:#3d1717;
+        --shadow:0 10px 30px rgba(0,0,0,.35);
+      }
+      *{box-sizing:border-box}
+      html{scroll-behavior:smooth}
+      body{
+        margin:0; background:var(--bg); color:var(--ink);
+        font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+        line-height:1.55;
+        padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+      }
+      button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+      a{color:var(--brand);text-decoration:none}
+      a:hover{text-decoration:underline}
+      :focus-visible{outline:3px solid var(--brand);outline-offset:2px;border-radius:6px}
+      .wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+
+      /* ---------- Header ---------- */
+      header{
+        position:sticky;top:0;z-index:50;
+        background:color-mix(in srgb,var(--bg) 88%,transparent);
+        backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+        border-bottom:1px solid var(--line);
+      }
+      .bar{display:flex;align-items:center;gap:10px;height:64px}
+      .logo{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:800;font-size:1.15rem;letter-spacing:-.01em}
+      .logo:hover{text-decoration:none}
+      .logo-mark{
+        width:38px;height:38px;border-radius:11px;flex:none;
+        background:linear-gradient(135deg,#1f6bff,#0f56db);
+        display:grid;place-items:center;color:#fff;
+        box-shadow:0 4px 12px rgba(31,107,255,.35);
+      }
+      .logo-mark svg{width:22px;height:22px}
+      .logo small{display:block;font-size:.68rem;font-weight:600;color:var(--ink-3);letter-spacing:.08em;text-transform:uppercase;line-height:1}
+      .bar-spacer{flex:1}
+      .lang-switch{display:flex;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+      .lang-switch button{
+        border:0;background:transparent;color:var(--ink-2);font:inherit;font-weight:700;font-size:.82rem;
+        padding:4px 12px;border-radius:999px;cursor:pointer;min-height:2rem;
+      }
+      .lang-switch button[aria-pressed="true"]{background:var(--brand);color:#fff}
+      .icon-btn{
+        width:40px;height:40px;min-height:40px;border-radius:12px;flex:none;
+        border:1px solid var(--line);background:var(--surface);color:var(--ink);
+        display:grid;place-items:center;cursor:pointer;
+      }
+      .icon-btn:hover{border-color:var(--line-strong)}
+      .icon-btn svg{width:20px;height:20px}
+      .sun-icon{display:none}
+      html[data-theme="dark"] .sun-icon{display:block}
+      html[data-theme="dark"] .moon-icon{display:none}
+
+      /* ---------- Drawer ---------- */
+      .scrim{position:fixed;inset:0;background:rgba(5,12,24,.5);opacity:0;pointer-events:none;transition:opacity .25s;z-index:60}
+      .scrim.open{opacity:1;pointer-events:auto}
+      .drawer{
+        position:fixed;top:0;right:0;height:100dvh;width:min(320px,86vw);z-index:70;
+        background:var(--surface);border-left:1px solid var(--line);
+        transform:translateX(105%);transition:transform .28s ease;
+        display:flex;flex-direction:column;padding:18px;
+        padding-bottom:max(18px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+      }
+      .drawer.open{transform:translateX(0)}
+      .drawer-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+      .drawer nav{display:flex;flex-direction:column;gap:4px}
+      .drawer nav a{
+        color:var(--ink);font-weight:600;font-size:1.02rem;
+        padding:12px 14px;border-radius:12px;display:flex;align-items:center;gap:12px;min-height:48px;
+      }
+      .drawer nav a:hover{background:var(--surface-2);text-decoration:none}
+      .drawer nav a svg{width:20px;height:20px;color:var(--brand);flex:none}
+      .drawer-foot{margin-top:auto;border-top:1px solid var(--line);padding-top:14px;color:var(--ink-3);font-size:.85rem}
+      @media (prefers-reduced-motion:reduce){
+        .drawer,.scrim{transition:none}
+        html{scroll-behavior:auto}
+      }
+
+      /* ---------- Hero / downloader ---------- */
+      .hero{padding-top:52px;padding-bottom:30px;text-align:center}
+      .hero h1{font-size:clamp(1.9rem,5.2vw,3rem);line-height:1.12;letter-spacing:-.02em;margin:0 0 14px;font-weight:800}
+      .hero h1 .accent{color:var(--brand)}
+      .hero p.lead{color:var(--ink-2);font-size:clamp(1rem,2.4vw,1.15rem);max-width:620px;margin:0 auto 30px}
+      .dl-card{
+        background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+        box-shadow:var(--shadow);padding:20px;text-align:left;max-width:760px;margin:0 auto;
+      }
+      .dl-row{display:flex;gap:10px;flex-wrap:wrap}
+      .url-field{flex:1 1 260px;position:relative}
+      .url-field input{
+        width:100%;height:52px;border:1.5px solid var(--line-strong);border-radius:14px;
+        background:var(--bg);color:var(--ink);font:inherit;font-size:.98rem;padding:0 14px;
+      }
+      .url-field input::placeholder{color:var(--ink-3)}
+      .btn{
+        font:inherit;font-weight:700;border-radius:14px;cursor:pointer;border:1px solid transparent;
+        padding:0 18px;height:52px;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+      }
+      .btn svg{width:19px;height:19px;flex:none}
+      .btn-primary{background:var(--brand);color:#fff;flex:0 1 auto}
+      .btn-primary:hover{background:var(--brand-strong)}
+      .btn-ghost{background:var(--surface-2);color:var(--ink);border-color:var(--line)}
+      .btn-ghost:hover{border-color:var(--line-strong)}
+      .btn[disabled]{opacity:.55;cursor:not-allowed}
+      .mini-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+      .mini-btn{
+        font:inherit;font-size:.85rem;font-weight:600;cursor:pointer;
+        background:transparent;border:1px solid var(--line);color:var(--ink-2);
+        border-radius:999px;padding:6px 14px;min-height:36px;display:inline-flex;align-items:center;gap:6px;
+      }
+      .mini-btn:hover{border-color:var(--brand);color:var(--brand)}
+      .mini-btn svg{width:15px;height:15px}
+      .platforms{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+      .chip{
+        display:inline-flex;align-items:center;gap:7px;padding:7px 13px;min-height:36px;
+        border:1px solid var(--line);border-radius:999px;background:var(--surface-2);
+        color:var(--ink-2);font-size:.86rem;font-weight:600;
+      }
+      .chip .dot{width:9px;height:9px;border-radius:50%;background:var(--ink-3);flex:none}
+      .chip.active{border-color:var(--brand);background:var(--brand-soft);color:var(--ink)}
+      .chip.active .dot{background:var(--brand)}
+      .status{margin-top:14px;font-size:.93rem;border-radius:12px;padding:12px 14px;display:none}
+      .status.show{display:block}
+      .status.err{background:var(--err-soft);color:var(--err)}
+      .status.ok{background:var(--ok-soft);color:var(--ok)}
+      .status.info{background:var(--brand-soft);color:var(--ink)}
+      .spinner{
+        width:18px;height:18px;border-radius:50%;flex:none;
+        border:2.5px solid var(--line-strong);border-top-color:var(--brand);
+        animation:spin .7s linear infinite;display:none;vertical-align:-3px;margin-right:8px;
+      }
+      .loading .spinner{display:inline-block}
+      @keyframes spin{to{transform:rotate(360deg)}}
+      @media (prefers-reduced-motion:reduce){.spinner{animation-duration:2s}}
+
+      /* result panel */
+      .result{display:none;margin-top:18px;border-top:1px dashed var(--line-strong);padding-top:18px}
+      .result.show{display:block}
+      .result-head{display:flex;gap:14px;align-items:flex-start}
+      .thumb{
+        width:84px;height:84px;border-radius:14px;flex:none;object-fit:cover;background:var(--surface-2);
+        border:1px solid var(--line);display:none;
+      }
+      .thumb.show{display:block}
+      .thumb-fallback{
+        width:84px;height:84px;border-radius:14px;flex:none;background:var(--brand-soft);
+        display:grid;place-items:center;color:var(--brand);
+      }
+      .thumb-fallback svg{width:36px;height:36px}
+      .result-meta{min-width:0}
+      .result-meta .pname{font-weight:800;font-size:1.02rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+      .badge{font-size:.72rem;font-weight:700;background:var(--ok-soft);color:var(--ok);border-radius:999px;padding:2px 9px}
+      .result-meta .ptitle{color:var(--ink-2);font-size:.92rem;margin-top:3px;overflow-wrap:anywhere}
+      .result-meta .pmeta{color:var(--ink-3);font-size:.82rem;margin-top:3px}
+      .opt-label{font-size:.8rem;font-weight:700;color:var(--ink-2);text-transform:uppercase;letter-spacing:.06em;margin:18px 0 8px}
+      .seg{display:flex;gap:8px;flex-wrap:wrap}
+      .seg button{
+        font:inherit;font-weight:700;font-size:.92rem;cursor:pointer;min-height:44px;
+        border:1.5px solid var(--line-strong);background:var(--surface);color:var(--ink);
+        border-radius:12px;padding:8px 18px;
+      }
+      .seg button[aria-pressed="true"]{border-color:var(--brand);background:var(--brand-soft);color:var(--brand)}
+      .field-row{display:flex;gap:10px;flex-wrap:wrap}
+      .field{flex:1 1 200px}
+      .field select,.field input{
+        width:100%;height:46px;border:1.5px solid var(--line-strong);border-radius:12px;
+        background:var(--bg);color:var(--ink);font:inherit;font-size:.95rem;padding:0 12px;
+      }
+      .dl-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+      .dl-actions .btn{height:50px}
+      .btn-download{background:var(--ok);color:#fff;flex:1 1 220px}
+      .btn-download:hover{filter:brightness(1.07)}
+      .result-note{color:var(--ink-3);font-size:.85rem;margin-top:12px}
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="logo" href="#home" aria-label="SociaLoad">
+          <span class="logo-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></svg>
+          </span>
+          <span>SociaLoad<small data-i18n="logoTag">Web Downloader</small></span>
+        </a>
+        <div class="bar-spacer"></div>
+        <div class="lang-switch" role="group" aria-label="Language / Bahasa">
+          <button type="button" id="langId" aria-pressed="true">ID</button>
+          <button type="button" id="langEn" aria-pressed="false">EN</button>
+        </div>
+        <button class="icon-btn" id="themeBtn" type="button" aria-label="Mode gelap / terang">
+          <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+          <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+        <button class="icon-btn" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="drawer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="scrim" id="scrim"></div>
+    <aside class="drawer" id="drawer" aria-hidden="true">
+      <div class="drawer-head">
+        <span class="logo" style="font-size:1.05rem">
+          <span class="logo-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></svg>
+          </span>
+          SociaLoad
+        </span>
+        <button class="icon-btn" id="drawerClose" type="button" aria-label="Tutup menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <nav>
+        <a href="#home">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+          <span data-i18n="navHome">Home</span>
+        </a>
+        <a href="#faq">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3A2.6 2.6 0 0 1 12 7.5c1.4 0 2.5 1 2.5 2.2 0 1.7-2.3 2-2.3 3.5"/><circle cx="12" cy="17" r=".5" fill="currentColor"/></svg>
+          <span data-i18n="navFaq">FAQ</span>
+        </a>
+        <a href="#how">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></svg>
+          <span data-i18n="navHow">How to Download</span>
+        </a>
+        <a href="#about">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".5" fill="currentColor"/></svg>
+          <span data-i18n="navAbout">About</span>
+        </a>
+      </nav>
+      <div class="drawer-foot">
+        <span data-i18n="drawerFoot">Unduh media publik dari media sosial — gratis, tanpa login.</span><br />
+        <a href="https://github.com/lostxyon/SociaLoad" target="_blank" rel="noopener">GitHub — SociaLoad</a>
+      </div>
+    </aside>
+
+    <main>
+      <!-- ================= HERO / DOWNLOADER ================= -->
+      <section class="hero wrap" id="home">
+        <h1 data-i18n-html="heroTitle">Unduh Video &amp; Foto dari <span class="accent">Media Sosial</span></h1>
+        <p class="lead" data-i18n="heroLead">Tempel link postingan publik dari TikTok, Instagram, YouTube, Facebook, Pinterest, X, atau TeraBox — lalu unduh sebagai video, audio, atau foto. Gratis dan tanpa login.</p>
+
+        <div class="dl-card">
+          <form id="dlForm" novalidate>
+            <div class="dl-row">
+              <div class="url-field">
+                <input type="url" id="urlInput" inputmode="url" autocomplete="off" spellcheck="false"
+                  data-i18n-ph="urlPh" placeholder="Tempel link di sini… contoh: https://www.tiktok.com/@user/video/…" />
+              </div>
+              <button class="btn btn-primary" type="submit" id="analyzeBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+                <span data-i18n="analyze">Analisis</span>
+              </button>
+            </div>
+            <div class="mini-row">
+              <button class="mini-btn" type="button" id="pasteBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+                <span data-i18n="paste">Tempel dari clipboard</span>
+              </button>
+              <button class="mini-btn" type="button" id="clearBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                <span data-i18n="clear">Bersihkan</span>
+              </button>
+            </div>
+          </form>
+
+          <div class="platforms" id="platformChips" aria-label="Platform">
+            <span class="chip" data-p="tiktok"><span class="dot"></span>TikTok</span>
+            <span class="chip" data-p="instagram"><span class="dot"></span>Instagram</span>
+            <span class="chip" data-p="youtube"><span class="dot"></span>YouTube</span>
+            <span class="chip" data-p="facebook"><span class="dot"></span>Facebook</span>
+            <span class="chip" data-p="pinterest"><span class="dot"></span>Pinterest</span>
+            <span class="chip" data-p="x"><span class="dot"></span>X</span>
+            <span class="chip" data-p="terabox"><span class="dot"></span>TeraBox</span>
+          </div>
+
+          <div class="status" id="statusBox" role="status" aria-live="polite"></div>
+
+          <div class="result" id="resultPanel">
+            <div class="result-head">
+              <img class="thumb" id="resThumb" alt="" />
+              <div class="thumb-fallback" id="resThumbFallback">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9.5 5 2.5-5 2.5z" fill="currentColor" stroke="none"/></svg>
+              </div>
+              <div class="result-meta">
+                <div class="pname"><span id="resPlatform">—</span><span class="badge" data-i18n="detected">Terdeteksi</span></div>
+                <div class="ptitle" id="resTitle">—</div>
+                <div class="pmeta" id="resMeta"></div>
+              </div>
+            </div>
+
+            <p class="opt-label" data-i18n="formatLabel">Format</p>
+            <div class="seg" id="formatSeg" role="group" aria-label="Format">
+              <button type="button" data-f="mp4" aria-pressed="true">MP4 · Video</button>
+              <button type="button" data-f="mp3" aria-pressed="false">MP3 · Audio</button>
+              <button type="button" data-f="photo" aria-pressed="false" data-i18n="photoBtn">Foto</button>
+            </div>
+
+            <div class="field-row">
+              <div class="field" id="qualityField">
+                <p class="opt-label" data-i18n="qualityLabel">Kualitas video</p>
+                <select id="qualitySel">
+                  <option value="hd" data-i18n="qHd">HD — kualitas terbaik</option>
+                  <option value="sd" data-i18n="qSd">SD — file lebih kecil</option>
+                  <option value="nowm" data-i18n="qNowm">Tanpa watermark (jika tersedia)</option>
+                </select>
+              </div>
+              <div class="field">
+                <p class="opt-label" data-i18n="filenameLabel">Nama file</p>
+                <input type="text" id="filenameInput" autocomplete="off" spellcheck="false" />
+              </div>
+            </div>
+
+            <div class="dl-actions">
+              <button class="btn btn-download" type="button" id="downloadBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></svg>
+                <span data-i18n="download">Unduh Sekarang</span>
+              </button>
+              <a class="btn btn-ghost" id="openPostBtn" href="#" target="_blank" rel="noopener">
+                <span data-i18n="openPost">Buka postingan asli</span>
+              </a>
+            </div>
+            <p class="result-note" id="resultNote"></p>
+          </div>
+        </div>
+      </section>
+    <style>
+      /* ---------- Content sections ---------- */
+      section.block{padding-top:44px;padding-bottom:8px}
+      .sec-head{max-width:680px}
+      .sec-head h2{font-size:clamp(1.45rem,3.6vw,2rem);letter-spacing:-.015em;margin:0 0 10px;font-weight:800}
+      .sec-head p{color:var(--ink-2);margin:0}
+      .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:26px}
+      @media (max-width:820px){.grid3{grid-template-columns:1fr}}
+      .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+      .card h3{margin:0 0 8px;font-size:1.05rem}
+      .card p{margin:0;color:var(--ink-2);font-size:.95rem}
+      .card .ic{
+        width:44px;height:44px;border-radius:13px;background:var(--brand-soft);color:var(--brand);
+        display:grid;place-items:center;margin-bottom:14px;
+      }
+      .card .ic svg{width:23px;height:23px}
+      .plat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:26px}
+      @media (max-width:820px){.plat-grid{grid-template-columns:repeat(2,1fr)}}
+      .plat{
+        background:var(--surface);border:1px solid var(--line);border-radius:14px;
+        padding:16px;display:flex;align-items:center;gap:12px;font-weight:700;
+      }
+      .plat .pic{width:38px;height:38px;border-radius:11px;flex:none;display:grid;place-items:center;color:#fff;font-weight:800;font-size:.95rem}
+      .plat small{display:block;font-weight:500;color:var(--ink-3);font-size:.8rem}
+      .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:26px;counter-reset:step}
+      @media (max-width:900px){.steps{grid-template-columns:repeat(2,1fr)}}
+      @media (max-width:520px){.steps{grid-template-columns:1fr}}
+      .step{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+      .step .num{
+        width:34px;height:34px;border-radius:50%;background:var(--brand);color:#fff;
+        display:grid;place-items:center;font-weight:800;margin-bottom:12px;
+      }
+      .step h3{margin:0 0 6px;font-size:1rem}
+      .step p{margin:0;color:var(--ink-2);font-size:.93rem}
+      /* FAQ */
+      .faq-list{margin-top:24px;display:flex;flex-direction:column;gap:10px}
+      details.faq{
+        background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;
+      }
+      details.faq summary{
+        cursor:pointer;font-weight:700;padding:16px 18px;list-style:none;min-height:52px;
+        display:flex;align-items:center;justify-content:space-between;gap:12px;
+      }
+      details.faq summary::-webkit-details-marker{display:none}
+      details.faq summary .chev{flex:none;color:var(--ink-3);transition:transform .2s}
+      details.faq[open ] summary .chev{transform:rotate(180deg)}
+      details.faq .ans{padding:0 18px 18px;color:var(--ink-2);font-size:.95rem}
+      details.faq .ans p{margin:0}
+      /* About / CTA */
+      .about-box{
+        background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+        padding:26px;margin-top:26px;display:flex;gap:22px;flex-wrap:wrap;align-items:center;
+      }
+      .about-box .txt{flex:1 1 320px}
+      .about-box h3{margin:0 0 8px;font-size:1.15rem}
+      .about-box p{margin:0;color:var(--ink-2);font-size:.96rem}
+      .cta-col{display:flex;flex-direction:column;gap:10px;flex:0 1 280px;width:100%}
+      .cta-col .btn{height:50px;width:100%}
+      .btn-dark{background:var(--ink);color:var(--bg)}
+      .btn-dark:hover{opacity:.88}
+      footer{border-top:1px solid var(--line);margin-top:56px;padding:26px 0 34px;color:var(--ink-3);font-size:.88rem}
+      footer .frow{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+      footer nav{display:flex;gap:18px;flex-wrap:wrap}
+      footer nav a{color:var(--ink-2);font-weight:600;display:inline-flex;align-items:center;min-height:32px}
+    </style>
+
+      <!-- ================= PLATFORMS ================= -->
+      <section class="block wrap" id="platforms">
+        <div class="sec-head">
+          <h2 data-i18n="platTitle">Platform yang Didukung</h2>
+          <p data-i18n="platLead">Satu tempat untuk mengunduh dari tujuh platform populer. Cukup tempel link postingan publik — tanpa login, tanpa ribet.</p>
+        </div>
+        <div class="plat-grid">
+          <div class="plat"><span class="pic" style="background:#111">♪</span><span>TikTok<small data-i18n="platVideo">Video &amp; audio</small></span></div>
+          <div class="plat"><span class="pic" style="background:linear-gradient(135deg,#f9ce34,#ee2a7b,#6228d7)">IG</span><span>Instagram<small data-i18n="platReels">Reels, video &amp; foto</small></span></div>
+          <div class="plat"><span class="pic" style="background:#ff0033">▶</span><span>YouTube<small data-i18n="platVideo">Video &amp; audio</small></span></div>
+          <div class="plat"><span class="pic" style="background:#1877f2">f</span><span>Facebook<small data-i18n="platVideo">Video &amp; audio</small></span></div>
+          <div class="plat"><span class="pic" style="background:#e60023">P</span><span>Pinterest<small data-i18n="platPin">Video &amp; foto</small></span></div>
+          <div class="plat"><span class="pic" style="background:#111">𝕏</span><span>X<small data-i18n="platVideo">Video &amp; audio</small></span></div>
+          <div class="plat"><span class="pic" style="background:#2f7bff">T</span><span>TeraBox<small data-i18n="platFile">File &amp; video</small></span></div>
+          <div class="plat"><span class="pic" style="background:var(--ok)">✓</span><span><span data-i18n="platMore">100% Gratis</span><small data-i18n="platMoreSub">Tanpa login &amp; tanpa install</small></span></div>
+        </div>
+      </section>
+
+      <!-- ================= ABOUT THIS WEB ================= -->
+      <section class="block wrap" id="what">
+        <div class="sec-head">
+          <h2 data-i18n="whatTitle">Web Apa Ini?</h2>
+          <p data-i18n="whatLead">SociaLoad Web adalah versi website dari aplikasi SociaLoad — pengunduh media sosial yang bisa dipakai langsung dari browser, tanpa install dan tanpa login.</p>
+        </div>
+        <div class="grid3">
+          <div class="card">
+            <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.8 5.6 3.8 9S14.5 18.5 12 21c-2.5-2.5-3.8-5.6-3.8-9S9.5 5.5 12 3Z"/></svg></span>
+            <h3 data-i18n="whatC1T">Downloader langsung di browser</h3>
+            <p data-i18n="whatC1P">Buka halaman ini dari HP atau komputer, tempel link, dan unduh. Tidak perlu install aplikasi tambahan kalau kamu hanya sesekali mengunduh.</p>
+          </div>
+          <div class="card">
+            <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></svg></span>
+            <h3 data-i18n="whatC2T">Untuk apa kegunaannya?</h3>
+            <p data-i18n="whatC2P">Menyimpan video lucu, tutorial, resep, atau momen favorit supaya bisa ditonton offline, dibagikan ulang ke keluarga, atau disimpan sebagai arsip pribadi.</p>
+          </div>
+          <div class="card">
+            <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
+            <h3 data-i18n="whatC3T">Tanpa login, tanpa akun</h3>
+            <p data-i18n="whatC3P">SociaLoad Web tidak meminta akun atau kata sandi platform mana pun. Hanya postingan yang bersifat publik yang bisa diambil — konten privat tetap aman.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= HOW TO ================= -->
+      <section class="block wrap" id="how">
+        <div class="sec-head">
+          <h2 data-i18n="howTitle">Cara Pakai — How to Download</h2>
+          <p data-i18n="howLead">Empat langkah, selesai dalam waktu kurang dari semenit.</p>
+        </div>
+        <div class="steps">
+          <div class="step">
+            <span class="num">1</span>
+            <h3 data-i18n="s1T">Salin link postingan</h3>
+            <p data-i18n="s1P">Buka aplikasi TikTok, Instagram, YouTube, atau platform lainnya, ketuk tombol Bagikan pada postingan, lalu pilih Salin Link.</p>
+          </div>
+          <div class="step">
+            <span class="num">2</span>
+            <h3 data-i18n="s2T">Tempel di SociaLoad Web</h3>
+            <p data-i18n="s2P">Tempel link ke kolom di bagian atas halaman ini — platformnya terdeteksi otomatis — lalu ketuk tombol Analisis.</p>
+          </div>
+          <div class="step">
+            <span class="num">3</span>
+            <h3 data-i18n="s3T">Pilih format &amp; kualitas</h3>
+            <p data-i18n="s3P">Pilih MP4 untuk video, MP3 untuk audio saja, atau Foto. Atur kualitas video dan nama file sesuai kebutuhanmu.</p>
+          </div>
+          <div class="step">
+            <span class="num">4</span>
+            <h3 data-i18n="s4T">Ketuk Unduh Sekarang</h3>
+            <p data-i18n="s4P">File langsung tersimpan ke perangkatmu dan siap ditonton kapan saja, termasuk saat offline.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= FAQ ================= -->
+      <section class="block wrap" id="faq">
+        <div class="sec-head">
+          <h2 data-i18n="faqTitle">FAQ — Pertanyaan Umum</h2>
+          <p data-i18n="faqLead">Hal yang paling sering ditanyakan tentang SociaLoad Web.</p>
+        </div>
+        <div class="faq-list">
+          <details class="faq">
+            <summary><span data-i18n="q1">Apakah SociaLoad Web gratis?</span><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <div class="ans"><p data-i18n="a1">Ya, gratis dipakai langsung dari browser. Tidak ada biaya langganan dan tidak perlu membuat akun.</p></div>
+          </details>
+          <details class="faq">
+            <summary><span data-i18n="q2">Kenapa link Instagram saya tidak bisa diambil?</span><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <div class="ans"><p data-i18n="a2">Pastikan postingan bersifat publik. Konten privat atau yang dibatasi umur tidak bisa diunduh tanpa login — dan SociaLoad memang tidak pernah meminta login, demi keamanan akunmu.</p></div>
+          </details>
+          <details class="faq">
+            <summary><span data-i18n="q3">Platform apa saja yang didukung?</span><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <div class="ans"><p data-i18n="a3">TikTok, Instagram, YouTube, Facebook, Pinterest, X, dan TeraBox. Tempel link postingan publik dari platform tersebut, lalu pilih format MP4, MP3, atau foto.</p></div>
+          </details>
+          <details class="faq">
+            <summary><span data-i18n="q4">Apakah bisa unduh tanpa watermark?</span><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <div class="ans"><p data-i18n="a4">Untuk TikTok, pilih kualitas “Tanpa watermark” saat tersedia. Untuk platform lain, hasil unduhan mengikuti file asli yang disediakan platform.</p></div>
+          </details>
+          <details class="faq">
+            <summary><span data-i18n="q5">Apa bedanya versi web dan aplikasi Android?</span><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <div class="ans"><p data-i18n="a5">Versi web praktis untuk unduhan cepat sesekali. Aplikasi Android SociaLoad punya fitur lebih lengkap: unduhan batch, jeda/lanjut unduhan, riwayat unduhan, dan peralatan video seperti konverter dan kompresor.</p></div>
+          </details>
+          <details class="faq">
+            <summary><span data-i18n="q6">Apakah file yang saya unduh disimpan di server SociaLoad?</span><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <div class="ans"><p data-i18n="a6">Tidak. File diunduh langsung ke perangkatmu. Gunakan hasil unduhan untuk keperluan pribadi dan hormati hak cipta pemilik konten.</p></div>
+          </details>
+        </div>
+      </section>
+
+      <!-- ================= ABOUT ================= -->
+      <section class="block wrap" id="about">
+        <div class="sec-head">
+          <h2 data-i18n="aboutTitle">About — Tentang SociaLoad</h2>
+          <p data-i18n="aboutLead">SociaLoad adalah pengunduh media sosial untuk Android yang juga hadir sebagai website, dibuat agar menyimpan konten publik favorit jadi semudah tempel link.</p>
+        </div>
+        <div class="about-box">
+          <div class="txt">
+            <h3 data-i18n="aboutBoxT">Mau fitur lengkap? Pakai aplikasinya.</h3>
+            <p data-i18n="aboutBoxP">Aplikasi SociaLoad Android mendukung unduhan batch, jeda/lanjut, riwayat unduhan, konverter MP3/GIF/MP4, kompresor video, dan pengambil thumbnail — semuanya dalam satu aplikasi ringan sekitar 500 KB.</p>
+          </div>
+          <div class="cta-col">
+            <a class="btn btn-dark" href="https://github.com/lostxyon/SociaLoad/releases/latest" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></svg>
+              <span data-i18n="getApp">Unduh Aplikasi Android</span>
+            </a>
+            <a class="btn btn-ghost" href="https://github.com/lostxyon/SociaLoad" target="_blank" rel="noopener">
+              <span data-i18n="viewRepo">Lihat Repository GitHub</span>
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap frow">
+        <span>© 2026 SociaLoad — <span data-i18n="footTag">Unduh media publik, untuk pemakaian pribadi.</span></span>
+        <nav>
+          <a href="#home" data-i18n="navHome">Home</a>
+          <a href="#how" data-i18n="navHow">How to Download</a>
+          <a href="#faq" data-i18n="navFaq">FAQ</a>
+          <a href="#about" data-i18n="navAbout">About</a>
+          <a href="https://github.com/lostxyon/SociaLoad/releases/latest" target="_blank" rel="noopener">GitHub</a>
+        </nav>
+      </div>
+    </footer>
+    <script>
+      (function(){
+        "use strict";
+        var $ = function(id){ return document.getElementById(id); };
+
+        /* ---------- Theme ---------- */
+        var root = document.documentElement;
+        var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        root.setAttribute("data-theme", prefersDark ? "dark" : "light");
+        $("themeBtn").addEventListener("click", function(){
+          var cur = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+          root.setAttribute("data-theme", cur);
+        });
+
+        /* ---------- Drawer ---------- */
+        var drawer = $("drawer"), scrim = $("scrim"), menuBtn = $("menuBtn");
+        function setDrawer(open){
+          drawer.classList.toggle("open", open);
+          scrim.classList.toggle("open", open);
+          drawer.setAttribute("aria-hidden", open ? "false" : "true");
+          menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+        }
+        menuBtn.addEventListener("click", function(){ setDrawer(true); });
+        $("drawerClose").addEventListener("click", function(){ setDrawer(false); });
+        scrim.addEventListener("click", function(){ setDrawer(false); });
+        drawer.querySelectorAll("nav a").forEach(function(a){
+          a.addEventListener("click", function(){ setDrawer(false); });
+        });
+        document.addEventListener("keydown", function(e){
+          if(e.key === "Escape") setDrawer(false);
+        });
+
+        /* ---------- i18n ---------- */
+        var I18N = {
+          id: {
+            logoTag:"Web Downloader", navHome:"Home", navFaq:"FAQ", navHow:"Cara Unduh", navAbout:"Tentang",
+            drawerFoot:"Unduh media publik dari media sosial — gratis, tanpa login.",
+            heroTitle:'Unduh Video &amp; Foto dari <span class="accent">Media Sosial</span>',
+            heroLead:"Tempel link postingan publik dari TikTok, Instagram, YouTube, Facebook, Pinterest, X, atau TeraBox — lalu unduh sebagai video, audio, atau foto. Gratis dan tanpa login.",
+            urlPh:"Tempel link di sini… contoh: https://www.tiktok.com/@user/video/…",
+            analyze:"Analisis", paste:"Tempel dari clipboard", clear:"Bersihkan",
+            detected:"Terdeteksi", formatLabel:"Format", photoBtn:"Foto",
+            qualityLabel:"Kualitas video", qHd:"HD — kualitas terbaik", qSd:"SD — file lebih kecil", qNowm:"Tanpa watermark (jika tersedia)",
+            filenameLabel:"Nama file", download:"Unduh Sekarang", openPost:"Buka postingan asli",
+            platTitle:"Platform yang Didukung",
+            platLead:"Satu tempat untuk mengunduh dari tujuh platform populer. Cukup tempel link postingan publik — tanpa login, tanpa ribet.",
+            platVideo:"Video & audio", platReels:"Reels, video & foto", platPin:"Video & foto", platFile:"File & video",
+            platMore:"100% Gratis", platMoreSub:"Tanpa login & tanpa install",
+            whatTitle:"Web Apa Ini?",
+            whatLead:"SociaLoad Web adalah versi website dari aplikasi SociaLoad — pengunduh media sosial yang bisa dipakai langsung dari browser, tanpa install dan tanpa login.",
+            whatC1T:"Downloader langsung di browser",
+            whatC1P:"Buka halaman ini dari HP atau komputer, tempel link, dan unduh. Tidak perlu install aplikasi tambahan kalau kamu hanya sesekali mengunduh.",
+            whatC2T:"Untuk apa kegunaannya?",
+            whatC2P:"Menyimpan video lucu, tutorial, resep, atau momen favorit supaya bisa ditonton offline, dibagikan ulang ke keluarga, atau disimpan sebagai arsip pribadi.",
+            whatC3T:"Tanpa login, tanpa akun",
+            whatC3P:"SociaLoad Web tidak meminta akun atau kata sandi platform mana pun. Hanya postingan yang bersifat publik yang bisa diambil — konten privat tetap aman.",
+            howTitle:"Cara Pakai — How to Download",
+            howLead:"Empat langkah, selesai dalam waktu kurang dari semenit.",
+            s1T:"Salin link postingan",
+            s1P:"Buka aplikasi TikTok, Instagram, YouTube, atau platform lainnya, ketuk tombol Bagikan pada postingan, lalu pilih Salin Link.",
+            s2T:"Tempel di SociaLoad Web",
+            s2P:"Tempel link ke kolom di bagian atas halaman ini — platformnya terdeteksi otomatis — lalu ketuk tombol Analisis.",
+            s3T:"Pilih format & kualitas",
+            s3P:"Pilih MP4 untuk video, MP3 untuk audio saja, atau Foto. Atur kualitas video dan nama file sesuai kebutuhanmu.",
+            s4T:"Ketuk Unduh Sekarang",
+            s4P:"File langsung tersimpan ke perangkatmu dan siap ditonton kapan saja, termasuk saat offline.",
+            faqTitle:"FAQ — Pertanyaan Umum",
+            faqLead:"Hal yang paling sering ditanyakan tentang SociaLoad Web.",
+            q1:"Apakah SociaLoad Web gratis?",
+            a1:"Ya, gratis dipakai langsung dari browser. Tidak ada biaya langganan dan tidak perlu membuat akun.",
+            q2:"Kenapa link Instagram saya tidak bisa diambil?",
+            a2:"Pastikan postingan bersifat publik. Konten privat atau yang dibatasi umur tidak bisa diunduh tanpa login — dan SociaLoad memang tidak pernah meminta login, demi keamanan akunmu.",
+            q3:"Platform apa saja yang didukung?",
+            a3:"TikTok, Instagram, YouTube, Facebook, Pinterest, X, dan TeraBox. Tempel link postingan publik dari platform tersebut, lalu pilih format MP4, MP3, atau foto.",
+            q4:"Apakah bisa unduh tanpa watermark?",
+            a4:"Untuk TikTok, pilih kualitas “Tanpa watermark” saat tersedia. Untuk platform lain, hasil unduhan mengikuti file asli yang disediakan platform.",
+            q5:"Apa bedanya versi web dan aplikasi Android?",
+            a5:"Versi web praktis untuk unduhan cepat sesekali. Aplikasi Android SociaLoad punya fitur lebih lengkap: unduhan batch, jeda/lanjut unduhan, riwayat unduhan, dan peralatan video seperti konverter dan kompresor.",
+            q6:"Apakah file yang saya unduh disimpan di server SociaLoad?",
+            a6:"Tidak. File diunduh langsung ke perangkatmu. Gunakan hasil unduhan untuk keperluan pribadi dan hormati hak cipta pemilik konten.",
+            aboutTitle:"About — Tentang SociaLoad",
+            aboutLead:"SociaLoad adalah pengunduh media sosial untuk Android yang juga hadir sebagai website, dibuat agar menyimpan konten publik favorit jadi semudah tempel link.",
+            aboutBoxT:"Mau fitur lengkap? Pakai aplikasinya.",
+            aboutBoxP:"Aplikasi SociaLoad Android mendukung unduhan batch, jeda/lanjut, riwayat unduhan, konverter MP3/GIF/MP4, kompresor video, dan pengambil thumbnail — semuanya dalam satu aplikasi ringan sekitar 500 KB.",
+            getApp:"Unduh Aplikasi Android", viewRepo:"Lihat Repository GitHub",
+            footTag:"Unduh media publik, untuk pemakaian pribadi.",
+            stEmpty:"Tempel dulu link postingannya, ya.",
+            stBadUrl:"Link-nya belum valid. Pastikan diawali https:// dan berasal dari platform yang didukung.",
+            stUnknown:"Platform dari link ini belum dikenali. Coba link dari TikTok, Instagram, YouTube, Facebook, Pinterest, X, atau TeraBox.",
+            stAnalyzing:"Menganalisis link…",
+            stOk:"Link valid dan siap diunduh. Pilih format dan kualitas di bawah, lalu ketuk Unduh Sekarang.",
+            stOkBasic:"Link valid dan platform terdeteksi. Untuk platform ini, pengambilan file dibantu aplikasi SociaLoad Android — atau buka postingannya langsung dari tombol di bawah.",
+            stFail:"Media tidak bisa diambil. Pastikan postingan bersifat publik — konten privat atau yang dibatasi umur tidak bisa diunduh tanpa login.",
+            noteApp:"Pengambilan file untuk platform ini dijalankan lewat aplikasi SociaLoad Android (gratis). Ketuk “Unduh Sekarang” untuk mengambil aplikasinya dari GitHub.",
+            noteReady:"File diambil langsung dari sumbernya ke perangkatmu. Hormati hak cipta pemilik konten — gunakan untuk keperluan pribadi.",
+            metaBy:"oleh", metaId:"ID konten"
+          },
+          en: {
+            logoTag:"Web Downloader", navHome:"Home", navFaq:"FAQ", navHow:"How to Download", navAbout:"About",
+            drawerFoot:"Download public media from social platforms — free, no login.",
+            heroTitle:'Download Videos &amp; Photos from <span class="accent">Social Media</span>',
+            heroLead:"Paste a public post link from TikTok, Instagram, YouTube, Facebook, Pinterest, X, or TeraBox — then download it as video, audio, or photo. Free, no login needed.",
+            urlPh:"Paste a link here… e.g. https://www.tiktok.com/@user/video/…",
+            analyze:"Analyze", paste:"Paste from clipboard", clear:"Clear",
+            detected:"Detected", formatLabel:"Format", photoBtn:"Photo",
+            qualityLabel:"Video quality", qHd:"HD — best quality", qSd:"SD — smaller file", qNowm:"No watermark (when available)",
+            filenameLabel:"File name", download:"Download Now", openPost:"Open original post",
+            platTitle:"Supported Platforms",
+            platLead:"One place to download from seven popular platforms. Just paste a public post link — no login, no hassle.",
+            platVideo:"Video & audio", platReels:"Reels, videos & photos", platPin:"Videos & photos", platFile:"Files & videos",
+            platMore:"100% Free", platMoreSub:"No login & no install",
+            whatTitle:"What Is This Website?",
+            whatLead:"SociaLoad Web is the website version of the SociaLoad app — a social media downloader that runs right in your browser, with no install and no login.",
+            whatC1T:"A downloader right in your browser",
+            whatC1P:"Open this page on your phone or computer, paste a link, and download. No extra app needed for the occasional download.",
+            whatC2T:"What is it for?",
+            whatC2P:"Save funny clips, tutorials, recipes, or favourite moments so you can watch them offline, share them with family, or keep them as a personal archive.",
+            whatC3T:"No login, no account",
+            whatC3P:"SociaLoad Web never asks for any platform account or password. Only public posts can be fetched — private content stays private.",
+            howTitle:"How to Download",
+            howLead:"Four steps, done in under a minute.",
+            s1T:"Copy the post link",
+            s1P:"Open TikTok, Instagram, YouTube, or another platform app, tap Share on the post, then choose Copy Link.",
+            s2T:"Paste it into SociaLoad Web",
+            s2P:"Paste the link into the box at the top of this page — the platform is detected automatically — then tap Analyze.",
+            s3T:"Choose format & quality",
+            s3P:"Pick MP4 for video, MP3 for audio only, or Photo. Set the video quality and file name to your liking.",
+            s4T:"Tap Download Now",
+            s4P:"The file is saved straight to your device, ready to watch anytime — even offline.",
+            faqTitle:"FAQ — Common Questions",
+            faqLead:"The things people ask most about SociaLoad Web.",
+            q1:"Is SociaLoad Web free?",
+            a1:"Yes — free to use right in your browser. No subscription and no account to create.",
+            q2:"Why can't my Instagram link be fetched?",
+            a2:"Make sure the post is public. Private or age-restricted content cannot be downloaded without logging in — and SociaLoad never asks for your login, to keep your account safe.",
+            q3:"Which platforms are supported?",
+            a3:"TikTok, Instagram, YouTube, Facebook, Pinterest, X, and TeraBox. Paste a public post link from any of them, then choose MP4, MP3, or photo format.",
+            q4:"Can I download without a watermark?",
+            a4:"For TikTok, choose the “No watermark” quality when available. For other platforms, downloads follow the original file the platform provides.",
+            q5:"What's the difference between the web version and the Android app?",
+            a5:"The web version is handy for quick, occasional downloads. The SociaLoad Android app adds batch downloads, pause/resume, download history, and video tools like a converter and compressor.",
+            q6:"Are my downloads stored on SociaLoad's servers?",
+            a6:"No. Files download directly to your device. Use downloads for personal purposes and respect the content owners' copyright.",
+            aboutTitle:"About SociaLoad",
+            aboutLead:"SociaLoad is a social media downloader for Android that also lives on the web, built to make saving your favourite public content as easy as pasting a link.",
+            aboutBoxT:"Want the full features? Get the app.",
+            aboutBoxP:"The SociaLoad Android app supports batch downloads, pause/resume, download history, an MP3/GIF/MP4 converter, a video compressor, and a thumbnail grabber — all in one lightweight app of about 500 KB.",
+            getApp:"Download the Android App", viewRepo:"View the GitHub Repository",
+            footTag:"Download public media, for personal use.",
+            stEmpty:"Paste a post link first.",
+            stBadUrl:"That link doesn't look valid yet. Make sure it starts with https:// and comes from a supported platform.",
+            stUnknown:"Couldn't recognise the platform of this link. Try a link from TikTok, Instagram, YouTube, Facebook, Pinterest, X, or TeraBox.",
+            stAnalyzing:"Analyzing link…",
+            stOk:"Link is valid and ready. Choose a format and quality below, then tap Download Now.",
+            stOkBasic:"Link is valid and the platform was detected. For this platform, file fetching is handled by the SociaLoad Android app — or open the post directly with the button below.",
+            stFail:"The media couldn't be fetched. Make sure the post is public — private or age-restricted content can't be downloaded without login.",
+            noteApp:"Fetching files for this platform runs through the SociaLoad Android app (free). Tap “Download Now” to get the app from GitHub.",
+            noteReady:"The file is fetched directly from its source to your device. Respect the owner's copyright — personal use only.",
+            metaBy:"by", metaId:"Content ID"
+          }
+        };
+        var lang = "id";
+        function t(key){ return (I18N[lang] && I18N[lang][key]) || I18N.id[key] || key; }
+        function applyLang(next){
+          lang = next;
+          document.documentElement.setAttribute("lang", next === "id" ? "id" : "en");
+          document.querySelectorAll("[data-i18n]").forEach(function(el){
+            var k = el.getAttribute("data-i18n"); if(I18N[lang][k]) el.textContent = I18N[lang][k];
+          });
+          document.querySelectorAll("[data-i18n-html]").forEach(function(el){
+            var k = el.getAttribute("data-i18n-html"); if(I18N[lang][k]) el.innerHTML = I18N[lang][k];
+          });
+          document.querySelectorAll("[data-i18n-ph]").forEach(function(el){
+            var k = el.getAttribute("data-i18n-ph"); if(I18N[lang][k]) el.setAttribute("placeholder", I18N[lang][k]);
+          });
+          $("langId").setAttribute("aria-pressed", next === "id" ? "true" : "false");
+          $("langEn").setAttribute("aria-pressed", next === "en" ? "true" : "false");
+        }
+        $("langId").addEventListener("click", function(){ applyLang("id"); });
+        $("langEn").addEventListener("click", function(){ applyLang("en"); });
+
+        /* ---------- Downloader ---------- */
+        var PLATFORMS = [
+          { id:"tiktok",    name:"TikTok",    hosts:["tiktok.com"] },
+          { id:"instagram", name:"Instagram", hosts:["instagram.com"] },
+          { id:"youtube",   name:"YouTube",   hosts:["youtube.com","youtu.be"] },
+          { id:"facebook",  name:"Facebook",  hosts:["facebook.com","fb.watch","fb.com"] },
+          { id:"pinterest", name:"Pinterest", hosts:["pinterest.com","pin.it"] },
+          { id:"x",         name:"X",         hosts:["x.com","twitter.com"] },
+          { id:"terabox",   name:"TeraBox",   hosts:["terabox.com","1024terabox.com","mirrobox.com","nephobox.com","freemb.com","teraboxapp.com"] }
+        ];
+        var state = { platform:null, url:"", media:null, format:"mp4" };
+
+        var urlInput = $("urlInput"), statusBox = $("statusBox"), resultPanel = $("resultPanel");
+        function setStatus(kind, msg){
+          statusBox.className = "status show " + kind;
+          statusBox.innerHTML = "";
+          if(kind === "info"){
+            var sp = document.createElement("span"); sp.className = "spinner"; statusBox.appendChild(sp);
+            statusBox.parentElement.classList.add("loading");
+          } else {
+            statusBox.parentElement.classList.remove("loading");
+          }
+          statusBox.appendChild(document.createTextNode(msg));
+        }
+        function clearStatus(){ statusBox.className = "status"; statusBox.textContent = ""; }
+        function detectPlatform(host){
+          host = host.toLowerCase().replace(/^www\./,"").replace(/^m\./,"");
+          for(var i=0;i<PLATFORMS.length;i++){
+            for(var j=0;j<PLATFORMS[i].hosts.length;j++){
+              var h = PLATFORMS[i].hosts[j];
+              if(host === h || host.endsWith("." + h)) return PLATFORMS[i];
+            }
+          }
+          return null;
+        }
+        function highlightChip(id){
+          document.querySelectorAll("#platformChips .chip").forEach(function(c){
+            c.classList.toggle("active", c.getAttribute("data-p") === id);
+          });
+        }
+        function parseInfo(platform, u){
+          var path = u.pathname, info = { title:"", meta:"" };
+          try{
+            if(platform.id === "tiktok"){
+              var m = path.match(/\/@([^/]+)\/video\/(\d+)/);
+              if(m){ info.title = "@" + m[1]; info.meta = t("metaId") + ": " + m[2]; info.id = m[2]; info.user = m[1]; }
+              else info.title = "TikTok";
+            } else if(platform.id === "youtube"){
+              var vid = u.searchParams.get("v") || (path.split("/").filter(Boolean).pop() || "");
+              info.title = "YouTube"; info.meta = vid ? (t("metaId") + ": " + vid) : ""; info.id = vid;
+            } else if(platform.id === "instagram"){
+              var seg = path.split("/").filter(Boolean);
+              info.title = "Instagram" + (seg[0] ? " · " + seg[0] : "");
+              info.meta = seg[1] ? (t("metaId") + ": " + seg[1]) : ""; info.id = seg[1] || "";
+            } else if(platform.id === "x"){
+              var sx = path.split("/").filter(Boolean);
+              info.title = sx[0] ? ("X · @" + sx[0]) : "X";
+              info.meta = sx[2] ? (t("metaId") + ": " + sx[2]) : ""; info.id = sx[2] || "";
+            } else if(platform.id === "pinterest"){
+              var sp = path.split("/").filter(Boolean);
+              info.title = "Pinterest"; info.id = sp[1] || "";
+              info.meta = info.id ? (t("metaId") + ": " + info.id) : "";
+            } else if(platform.id === "facebook"){
+              info.title = "Facebook";
+            } else if(platform.id === "terabox"){
+              info.title = "TeraBox";
+              info.meta = u.searchParams.get("surl") ? (t("metaId") + ": " + u.searchParams.get("surl")) : "";
+            }
+          }catch(e){}
+          if(!info.title) info.title = platform.name;
+          return info;
+        }
+        function fetchJson(url, ms){
+          return new Promise(function(resolve, reject){
+            var ctl = ("AbortController" in window) ? new AbortController() : null;
+            var timer = setTimeout(function(){ if(ctl) ctl.abort(); reject(new Error("timeout")); }, ms || 12000);
+            fetch(url, ctl ? { signal: ctl.signal } : {})
+              .then(function(r){ clearTimeout(timer); if(!r.ok) throw new Error("http " + r.status); return r.json(); })
+              .then(resolve, function(err){ clearTimeout(timer); reject(err); });
+          });
+        }
+        function resolveTikTok(url){
+          return fetchJson("https://www.tikwm.com/api/?url=" + encodeURIComponent(url) + "&hd=1", 15000)
+            .then(function(j){
+              if(!j || j.code !== 0 || !j.data) throw new Error("no data");
+              var d = j.data;
+              return {
+                title: d.title || "",
+                author: d.author && d.author.nickname ? d.author.nickname : "",
+                cover: d.cover || "",
+                videoHd: d.hdplay || d.play || "",
+                videoNowm: d.play || "",
+                videoWm: d.wmplay || "",
+                music: d.music || "",
+                images: Array.isArray(d.images) ? d.images : []
+              };
+            });
+        }
+        function resolveMeta(url){
+          return fetchJson("https://noembed.com/embed?url=" + encodeURIComponent(url), 10000)
+            .then(function(j){
+              if(!j || j.error) throw new Error("no meta");
+              return { title: j.title || "", author: j.author_name || "", cover: j.thumbnail_url || "" };
+            });
+        }
+        function extFor(fmt){ return fmt === "mp3" ? "mp3" : (fmt === "photo" ? "jpg" : "mp4"); }
+        function suggestName(){
+          if(!state.platform) return "";
+          var base = "sociaload-" + state.platform.id + (state.info && state.info.id ? "-" + state.info.id : "");
+          return base + "." + extFor(state.format);
+        }
+        function refreshResult(){
+          $("resPlatform").textContent = state.platform.name;
+          var title = (state.media && state.media.title) || state.info.title || state.platform.name;
+          $("resTitle").textContent = title;
+          var metaBits = [];
+          if(state.media && state.media.author) metaBits.push(t("metaBy") + " " + state.media.author);
+          if(state.info && state.info.meta) metaBits.push(state.info.meta);
+          $("resMeta").textContent = metaBits.join(" · ");
+          var cover = (state.media && state.media.cover) || "";
+          var thumb = $("resThumb");
+          if(cover){ thumb.src = cover; thumb.classList.add("show"); $("resThumbFallback").style.display = "none"; }
+          else { thumb.classList.remove("show"); thumb.removeAttribute("src"); $("resThumbFallback").style.display = "grid"; }
+          $("openPostBtn").setAttribute("href", state.url);
+          $("filenameInput").value = suggestName();
+          $("qualityField").style.display = state.format === "mp4" ? "" : "none";
+          $("resultNote").textContent = state.media ? t("noteReady") : t("noteApp");
+          resultPanel.classList.add("show");
+        }
+        function mediaUrlFor(){
+          if(!state.media) return null;
+          var q = $("qualitySel").value;
+          if(state.format === "mp3") return state.media.music || null;
+          if(state.format === "photo"){
+            if(state.media.images && state.media.images.length) return state.media.images[0];
+            return state.media.cover || null;
+          }
+          if(q === "nowm") return state.media.videoNowm || state.media.videoHd || null;
+          if(q === "sd") return state.media.videoNowm || state.media.videoHd || null;
+          return state.media.videoHd || state.media.videoNowm || null;
+        }
+        $("formatSeg").querySelectorAll("button").forEach(function(b){
+          b.addEventListener("click", function(){
+            state.format = b.getAttribute("data-f");
+            $("formatSeg").querySelectorAll("button").forEach(function(x){
+              x.setAttribute("aria-pressed", x === b ? "true" : "false");
+            });
+            if(state.platform) refreshResult();
+          });
+        });
+        $("qualitySel").addEventListener("change", function(){ if(state.platform) $("filenameInput").value = suggestName(); });
+
+        $("dlForm").addEventListener("submit", function(ev){
+          ev.preventDefault();
+          var raw = (urlInput.value || "").trim();
+          resultPanel.classList.remove("show");
+          state.media = null;
+          if(!raw){ setStatus("err", t("stEmpty")); urlInput.focus(); return; }
+          var u;
+          try{ u = new URL(raw); if(!/^https?:$/.test(u.protocol)) throw new Error("proto"); }
+          catch(e){ setStatus("err", t("stBadUrl")); return; }
+          var platform = detectPlatform(u.hostname);
+          if(!platform){ highlightChip(null); setStatus("err", t("stUnknown")); return; }
+          state.platform = platform; state.url = u.href; state.info = parseInfo(platform, u);
+          highlightChip(platform.id);
+          setStatus("info", t("stAnalyzing"));
+          var jobs = [];
+          if(platform.id === "tiktok"){
+            jobs.push(resolveTikTok(u.href).then(function(m){ state.media = m; }).catch(function(){}));
+          } else if(platform.id === "youtube" || platform.id === "instagram" || platform.id === "facebook" || platform.id === "x" || platform.id === "pinterest"){
+            jobs.push(resolveMeta(u.href).then(function(m){
+              state.media = { title:m.title, author:m.author, cover:m.cover, images:[] };
+            }).catch(function(){}));
+          }
+          Promise.all(jobs).then(function(){
+            refreshResult();
+            if(state.media && (state.media.videoHd || state.media.music || (state.media.images && state.media.images.length))){
+              setStatus("ok", t("stOk"));
+            } else if(platform.id === "instagram" && !state.media){
+              setStatus("err", t("stFail"));
+            } else {
+              setStatus("ok", t("stOkBasic"));
+            }
+            resultPanel.scrollIntoView({ behavior:"smooth", block:"nearest" });
+          });
+        });
+
+        $("downloadBtn").addEventListener("click", function(){
+          var target = mediaUrlFor();
+          if(target){
+            var a = document.createElement("a");
+            a.href = target;
+            a.download = ($("filenameInput").value || suggestName()).trim() || suggestName();
+            a.target = "_blank"; a.rel = "noopener";
+            document.body.appendChild(a); a.click(); a.remove();
+          } else {
+            window.open("https://github.com/lostxyon/SociaLoad/releases/latest", "_blank", "noopener");
+          }
+        });
+
+        $("pasteBtn").addEventListener("click", function(){
+          if(navigator.clipboard && navigator.clipboard.readText){
+            navigator.clipboard.readText().then(function(txt){
+              if(txt){ urlInput.value = txt.trim(); urlInput.focus(); }
+            }).catch(function(){ urlInput.focus(); });
+          } else { urlInput.focus(); }
+        });
+        $("clearBtn").addEventListener("click", function(){
+          urlInput.value = ""; clearStatus();
+          resultPanel.classList.remove("show"); highlightChip(null);
+          state.platform = null; state.media = null; urlInput.focus();
+        });
+        urlInput.addEventListener("input", function(){
+          var raw = (urlInput.value || "").trim();
+          if(!raw){ highlightChip(null); return; }
+          try{ var u = new URL(raw); var p = detectPlatform(u.hostname); highlightChip(p ? p.id : null); }
+          catch(e){ highlightChip(null); }
+        });
+
+        applyLang("id");
+      })();
+    </script>
+  </body>
+</html>
