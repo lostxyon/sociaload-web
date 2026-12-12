@@ -784,6 +784,8 @@
             stIgNoCode:"Link Instagram ini belum berisi postingan. Salin link dari tombol Bagikan pada postingan/Reels-nya (formatnya instagram.com/reel/… atau instagram.com/p/…), lalu tempel di sini.",
             stIgBlocked:"Instagram sedang memblokir pengambilan file untuk link ini dari web (semua sumber cadangan sudah dicoba). Ini batas dari sisi Instagram, bukan link kamu. Coba lagi beberapa saat lagi, pastikan postingannya publik, atau pakai aplikasi SociaLoad Android yang mesin unduhnya lebih kuat untuk Instagram.",
             noteIgBlocked:"Semua sumber cadangan Instagram sudah dicoba tapi Instagram sedang memblokirnya dari web. Ketuk “Unduh Sekarang” untuk mencoba sekali lagi, tunggu beberapa saat lalu ulangi, atau gunakan aplikasi SociaLoad Android untuk link ini.",
+            stTeraBlocked:"Link TeraBox-nya terdeteksi, tapi daftar file di dalamnya belum bisa dibaca dari web — TeraBox sering membatasi halaman berbagi untuk browser. Pastikan link-nya link berbagi publik (formatnya …/s/…), lalu coba lagi, atau pakai aplikasi SociaLoad Android yang mesin unduhnya lebih kuat untuk TeraBox.",
+            noteTeraBlocked:"Link TeraBox terdeteksi. Ketuk “Unduh Sekarang” untuk mencoba mengambil file-nya sekali lagi, pastikan link-nya link berbagi publik, atau gunakan aplikasi SociaLoad Android untuk link ini.",
             noteIg:"File Instagram ini diunduh langsung di web — tanpa masuk aplikasi Instagram dan tanpa login. Ketuk “Unduh Sekarang”, file langsung tersimpan ke perangkatmu. Kalau sekali gagal, ketuk tombolnya sekali lagi (sumber cadangannya akan dicoba otomatis).",
             noteReady:"File diambil langsung dari sumbernya ke perangkatmu. Hormati hak cipta pemilik konten — gunakan untuk keperluan pribadi.",
             previewHint:"Preview — ketuk putar untuk menonton di sini",
@@ -873,6 +875,8 @@
             stIgNoCode:"This Instagram link doesn't point to a post yet. Copy the link from the Share button on the post/Reel (it looks like instagram.com/reel/… or instagram.com/p/…), then paste it here.",
             stIgBlocked:"Instagram is currently blocking web downloads for this link (every backup source was tried). That's a limit on Instagram's side, not your link. Try again in a little while, make sure the post is public, or use the SociaLoad Android app, whose download engine is stronger for Instagram.",
             noteIgBlocked:"Every Instagram backup source was tried, but Instagram is blocking them from the web right now. Tap “Download Now” to try once more, wait a bit and retry, or use the SociaLoad Android app for this link.",
+            stTeraBlocked:"Your TeraBox link was detected, but its file list couldn't be read from the web — TeraBox often restricts share pages for browsers. Make sure it's a public share link (it looks like …/s/…), then try again, or use the SociaLoad Android app, whose download engine is stronger for TeraBox.",
+            noteTeraBlocked:"Your TeraBox link was detected. Tap “Download Now” to try fetching its file once more, make sure it's a public share link, or use the SociaLoad Android app for this link.",
             noteIg:"This Instagram file downloads right here on the web — no Instagram app, no login. Tap “Download Now” and the file saves straight to your device. If it fails once, tap it again (a backup source is tried automatically).",
             noteReady:"The file is fetched directly from its source to your device. Respect the owner's copyright — personal use only.",
             previewHint:"Preview — tap play to watch it here",
@@ -909,7 +913,7 @@
           { id:"facebook",  name:"Facebook",  hosts:["facebook.com","fb.watch","fb.com"] },
           { id:"pinterest", name:"Pinterest", hosts:["pinterest.com","pin.it"] },
           { id:"x",         name:"X",         hosts:["x.com","twitter.com"] },
-          { id:"terabox",   name:"TeraBox",   hosts:["terabox.com","1024terabox.com","mirrobox.com","nephobox.com","freemb.com","teraboxapp.com"] }
+          { id:"terabox",   name:"TeraBox",   hosts:["terabox.com","1024terabox.com","1024tera.com","mirrobox.com","nephobox.com","freemb.com","teraboxapp.com","terabox.app","terabox.link","teraboxlink.com","terabox.club","terabox.fun","gibibox.com","goaibox.com","momerybox.com","teraboxhd.com","terasharelink.com","teraboxdrive.com","dubox.com"] }
         ];
         var state = { platform:null, url:"", media:null, format:"mp4" };
 
@@ -926,6 +930,20 @@
           statusBox.appendChild(document.createTextNode(msg));
         }
         function clearStatus(){ statusBox.className = "status"; statusBox.textContent = ""; }
+        /* Pull the actual link out of whatever was pasted. TeraBox (and the
+           other apps) often share text like "Coba lihat file ini
+           https://www.terabox.com/s/… ya" or a bare domain without
+           https:// — taking the raw field value as a URL made those
+           pastes fail detection completely. */
+        function extractUrl(text){
+          if(!text) return "";
+          var s = String(text).trim();
+          var m = s.match(/https?:\/\/[^\s<>"'\)\]]+/i);
+          if(m) return m[0].replace(/[.,;]+$/,"");
+          var bare = s.match(/(?:www\.)?[a-z0-9-]+\.(?:com|net|app|link|club|fun|io|co|me|id|org|watch|be|it|am)(?:\/[^\s<>"'\)\]]*)?/i);
+          if(bare) return "https://" + bare[0].replace(/[.,;]+$/,"");
+          return s;
+        }
         function detectPlatform(host){
           host = host.toLowerCase().replace(/^www\./,"").replace(/^m\./,"");
           for(var i=0;i<PLATFORMS.length;i++){
@@ -933,6 +951,13 @@
               var h = PLATFORMS[i].hosts[j];
               if(host === h || host.endsWith("." + h)) return PLATFORMS[i];
             }
+          }
+          /* TeraBox keeps spawning mirror domains (terabox…,
+             1024tera…, mirrobox, nephobox, gibibox, freemb…). Any host
+             carrying one of those names is a TeraBox share host, even
+             when the exact mirror isn't in the list above yet. */
+          if(/terabox|1024tera|mirrobox|nephobox|gibibox|freemb/.test(host)){
+            for(var k=0;k<PLATFORMS.length;k++){ if(PLATFORMS[k].id === "terabox") return PLATFORMS[k]; }
           }
           return null;
         }
@@ -977,7 +1002,12 @@
               info.title = "Facebook";
             } else if(platform.id === "terabox"){
               info.title = "TeraBox";
-              info.meta = u.searchParams.get("surl") ? (t("metaId") + ": " + u.searchParams.get("surl")) : "";
+              var surl = u.searchParams.get("surl") || "";
+              if(!surl){
+                var sm = path.match(/\/s\/([^/?#]+)/);
+                if(sm) surl = sm[1];
+              }
+              if(surl){ info.id = surl; info.code = surl; info.meta = t("metaId") + ": " + surl; }
             }
           }catch(e){}
           if(!info.title) info.title = platform.name;
@@ -1256,6 +1286,77 @@
             .then(function(m){ return m || resolveViaVkr(canonical); })
             .then(function(m){ return m || trySource(0); });
         }
+        /* TeraBox previously had NO resolver at all: the platform chip
+           lit up, but Analyze never fetched anything and Download always
+           failed, which read as "not detected". Resolve the share code
+           (/s/… or ?surl=…) through TeraBox's public shorturlinfo API
+           (read via the CORS-proxy chain), then fall back to scanning
+           the share page itself for a direct dlink / og: media. */
+        function resolveTerabox(url, info){
+          var code = (info && (info.code || info.id)) || "";
+          if(!code){
+            try{
+              var uu = new URL(url);
+              code = uu.searchParams.get("surl") || ((uu.pathname.match(/\/s\/([^/?#]+)/) || [])[1] || "");
+            }catch(e){}
+          }
+          function mediaFromList(list){
+            if(!Array.isArray(list) || !list.length) return null;
+            var f = null;
+            for(var i=0;i<list.length;i++){ if(list[i] && !list[i].isdir && list[i].dlink){ f = list[i]; break; } }
+            if(!f) f = list[0];
+            if(!f) return null;
+            var dlink = f.dlink || "";
+            var name = f.server_filename || f.filename || "";
+            var thumb = "";
+            if(f.thumbs) thumb = f.thumbs.url3 || f.thumbs.url2 || f.thumbs.url1 || "";
+            if(!thumb && f.thumbnail) thumb = f.thumbnail;
+            var isImage = /\.(jpe?g|png|webp|gif)$/i.test(name) || String(f.category) === "3";
+            return {
+              title: name || "TeraBox",
+              author: "",
+              cover: thumb || (isImage ? dlink : ""),
+              videoHd: isImage ? "" : dlink, videoNowm: isImage ? "" : dlink, videoWm: "",
+              music: "",
+              images: (isImage && dlink) ? [dlink] : [],
+              directFile: !!dlink
+            };
+          }
+          function tryApi(shorturl){
+            if(!shorturl) return Promise.resolve(null);
+            var api = "https://www.terabox.com/api/shorturlinfo?app_id=250528&web=1&channel=dubox&clienttype=0&shorturl=" + encodeURIComponent(shorturl) + "&root=1&page=1&num=20&order=name&desc=1";
+            return fetchTextViaProxy(api, 12000).then(function(txt){
+              var j = null; try{ j = JSON.parse(txt); }catch(e){}
+              if(!j || j.errno) throw new Error("api errno");
+              var m = mediaFromList(j.list || (j.data && j.data.list) || []);
+              if(!m || (!m.videoHd && !(m.images && m.images.length))) throw new Error("no file in api");
+              return m;
+            }).catch(function(){ return null; });
+          }
+          function tryPage(){
+            var sources = [url];
+            if(code && sources.indexOf("https://www.terabox.com/s/" + code) === -1) sources.push("https://www.terabox.com/s/" + code);
+            function attempt(i){
+              if(i >= sources.length) return null;
+              return fetchTextViaProxy(sources[i], 12000).then(function(html){
+                var dm = String(html || "").replace(/\\\//g,"/").match(/"dlink"\s*:\s*"([^"]+)"/);
+                var m = mediaFromAnyHtml(html);
+                if(dm && dm[1]){
+                  var dl = dm[1].replace(/\\u0026/g,"&");
+                  if(!m) m = { title:"TeraBox", author:"", cover:"", videoHd:dl, videoNowm:dl, videoWm:"", music:"", images:[] };
+                  else if(!m.videoHd){ m.videoHd = dl; m.videoNowm = dl; }
+                }
+                if(!m || (!m.videoHd && !(m.images && m.images.length))) throw new Error("no media in page");
+                return m;
+              }).catch(function(){ return attempt(i + 1); });
+            }
+            return attempt(0);
+          }
+          var alt = (code && code.charAt(0) !== "1") ? "1" + code : code;
+          return tryApi(code)
+            .then(function(m){ return m || (alt !== code ? tryApi(alt) : null); })
+            .then(function(m){ return m || tryPage(); });
+        }
         function extFor(fmt){ return fmt === "mp3" ? "mp3" : (fmt === "photo" ? "jpg" : "mp4"); }
         function slugifyTitle(s){
           if(!s) return "";
@@ -1384,7 +1485,8 @@
 
         $("dlForm").addEventListener("submit", function(ev){
           ev.preventDefault();
-          var raw = (urlInput.value || "").trim();
+          var raw = extractUrl(urlInput.value || "");
+          if(raw && raw !== (urlInput.value || "").trim()) urlInput.value = raw;
           resultPanel.classList.remove("show");
           stopPreview();
           state.media = null;
@@ -1406,6 +1508,8 @@
             jobs.push(resolveTikTok(u.href).then(function(m){ state.media = m; }).catch(function(){}));
           } else if(platform.id === "instagram"){
             jobs.push(resolveInstagram(u.href, state.info).then(function(m){ if(m) state.media = m; }).catch(function(){}));
+          } else if(platform.id === "terabox"){
+            jobs.push(resolveTerabox(u.href, state.info).then(function(m){ if(m) state.media = m; }).catch(function(){}));
           } else if(platform.id === "youtube" || platform.id === "facebook" || platform.id === "x" || platform.id === "pinterest"){
             jobs.push(resolveMeta(u.href).then(function(m){
               state.media = { title:m.title, author:m.author, cover:m.cover, images:[] };
@@ -1424,6 +1528,11 @@
                  Download button still re-runs the whole chain on tap. */
               setStatus("err", t("stIgBlocked"));
               $("resultNote").textContent = t("noteIgBlocked");
+            } else if(platform.id === "terabox"){
+              /* Detected, but TeraBox's share page gave no readable file
+                 list from the web — say that instead of a fake "ready". */
+              setStatus("err", t("stTeraBlocked"));
+              $("resultNote").textContent = t("noteTeraBlocked");
             } else {
               setStatus("ok", t("stOkBasic"));
             }
@@ -1470,6 +1579,14 @@
                 return t2;
               });
             }
+            if(state.platform && state.platform.id === "terabox" && state.info){
+              return resolveTerabox(state.url, state.info).then(function(m){
+                if(m){ state.media = m; refreshResult(); }
+                var t3 = mediaUrlFor();
+                if(!t3) throw new Error("still no file");
+                return t3;
+              });
+            }
             throw new Error("no file");
           }).then(doDownload).then(function(){ restore(); })
             .catch(function(){
@@ -1477,6 +1594,9 @@
               if(state.platform && state.platform.id === "instagram" && !mediaUrlFor()){
                 setStatus("err", t("stIgBlocked"));
                 $("resultNote").textContent = t("noteIgBlocked");
+              } else if(state.platform && state.platform.id === "terabox" && !mediaUrlFor()){
+                setStatus("err", t("stTeraBlocked"));
+                $("resultNote").textContent = t("noteTeraBlocked");
               } else {
                 setStatus("err", t("downloadFail"));
               }
@@ -1486,7 +1606,11 @@
         $("pasteBtn").addEventListener("click", function(){
           if(navigator.clipboard && navigator.clipboard.readText){
             navigator.clipboard.readText().then(function(txt){
-              if(txt){ urlInput.value = txt.trim(); urlInput.focus(); }
+              if(txt){
+                urlInput.value = extractUrl(txt) || txt.trim();
+                urlInput.focus();
+                try{ var pu = new URL(urlInput.value); var pp = detectPlatform(pu.hostname); highlightChip(pp ? pp.id : null); }catch(e){}
+              }
             }).catch(function(){ urlInput.focus(); });
           } else { urlInput.focus(); }
         });
@@ -1497,7 +1621,7 @@
           state.platform = null; state.media = null; urlInput.focus();
         });
         urlInput.addEventListener("input", function(){
-          var raw = (urlInput.value || "").trim();
+          var raw = extractUrl(urlInput.value || "");
           if(!raw){ highlightChip(null); return; }
           try{ var u = new URL(raw); var p = detectPlatform(u.hostname); highlightChip(p ? p.id : null); }
           catch(e){ highlightChip(null); }
