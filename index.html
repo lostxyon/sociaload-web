@@ -1299,13 +1299,33 @@
             .then(function(m){ return m || resolveViaVkr(canonical); })
             .then(function(m){ return m || trySource(0); });
         }
+
+        var WORKER_API = "https://sociaload-worker.lostxyon.workers.dev";
+        function resolveViaWorker(url){
+          return fetchJsonPost(WORKER_API + "/api/analyze", { url: url }, 20000)
+            .then(function(j){
+              if(!j || !j.ok || !j.media) return null;
+              var m = {
+                title: j.title || "", author: j.author || "", cover: j.cover || "",
+                videoHd: j.media.videoHd || "", videoSd: j.media.videoSd || "",
+                music: "", images: Array.isArray(j.media.images) ? j.media.images : []
+              };
+              return (m.videoHd || m.videoSd || m.images.length) ? m : null;
+            }).catch(function(){ return null; });
+        }
+        function resolveTerabox(url, info){
+          return resolveViaWorker(url).then(function(m){ return m || resolveTeraboxLegacy(url, info); });
+        }
+        function resolveFacebook(url, info){
+          return resolveViaWorker(url).then(function(m){ return m || resolveFacebookLegacy(url, info); });
+        }
         /* TeraBox previously had NO resolver at all: the platform chip
            lit up, but Analyze never fetched anything and Download always
            failed, which read as "not detected". Resolve the share code
            (/s/… or ?surl=…) through TeraBox's public shorturlinfo API
            (read via the CORS-proxy chain), then fall back to scanning
            the share page itself for a direct dlink / og: media. */
-        function resolveTerabox(url, info){
+        function resolveTeraboxLegacy(url, info){
           var code = (info && (info.code || info.id)) || "";
           if(!code){
             try{
@@ -1380,7 +1400,7 @@
            3) Facebook's own video-plugin embed page, the post page
               itself, and the mbasic variant, read through the
               CORS-proxy chain, scanning og:/JSON/fbcdn media tags. */
-        function resolveFacebook(url, info){
+        function resolveFacebookLegacy(url, info){
           var sources = [
             "https://www.facebook.com/plugins/video.php?href=" + encodeURIComponent(url) + "&show_text=false",
             url
