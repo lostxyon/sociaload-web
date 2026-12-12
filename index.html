@@ -1317,7 +1317,13 @@
           return resolveViaWorker(url).then(function(m){ return m || resolveTeraboxLegacy(url, info); });
         }
         function resolveFacebook(url, info){
-          return resolveViaWorker(url).then(function(m){ return m || resolveFacebookLegacy(url, info); });
+          return resolveViaWorker(url).then(function(m){
+            if(m && (m.videoHd || m.videoSd)) return m;
+            return resolveViaWorker(url).then(function(m2){
+              if(m2 && (m2.videoHd || m2.videoSd)) return m2;
+              return resolveFacebookLegacy(url, info);
+            });
+          });
         }
         /* TeraBox previously had NO resolver at all: the platform chip
            lit up, but Analyze never fetched anything and Download always
@@ -1612,7 +1618,7 @@
               setFormat("photo");
             }
             refreshResult();
-            if(state.media && (state.media.videoHd || state.media.music || (state.media.images && state.media.images.length))){
+            if(state.media && (state.media.videoHd || state.media.videoSd || state.media.music || (platform.id !== "facebook" && state.media.images && state.media.images.length))){
               setStatus("ok", t("stOk"));
             } else if(platform.id === "instagram"){
               /* Every IG route was tried and Instagram blocked them all —
