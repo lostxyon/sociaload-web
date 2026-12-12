@@ -1317,13 +1317,20 @@
           return resolveViaWorker(url).then(function(m){ return m || resolveTeraboxLegacy(url, info); });
         }
         function resolveFacebook(url, info){
-          return resolveViaWorker(url).then(function(m){
-            if(m && (m.videoHd || m.videoSd)) return m;
-            return resolveViaWorker(url).then(function(m2){
-              if(m2 && (m2.videoHd || m2.videoSd)) return m2;
+          /* Facebook kadang memblokir satu percobaan dari backend lalu
+             berhasil di percobaan berikutnya — coba sampai 4 kali. */
+          var attempt = 0;
+          function tryWorker(){
+            attempt++;
+            return resolveViaWorker(url).then(function(m){
+              if(m && (m.videoHd || m.videoSd)) return m;
+              if(attempt < 4){
+                return new Promise(function(r){ setTimeout(r, 900); }).then(tryWorker);
+              }
               return resolveFacebookLegacy(url, info);
             });
-          });
+          }
+          return tryWorker();
         }
         /* TeraBox previously had NO resolver at all: the platform chip
            lit up, but Analyze never fetched anything and Download always
