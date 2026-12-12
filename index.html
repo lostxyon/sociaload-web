@@ -145,9 +145,13 @@
         border:1px solid var(--line);border-radius:999px;background:var(--surface-2);
         color:var(--ink-2);font-size:.86rem;font-weight:600;
       }
-      .chip .dot{width:9px;height:9px;border-radius:50%;background:var(--ink-3);flex:none}
+      .chip .chip-logo{width:18px;height:18px;flex:none;display:grid;place-items:center}
+      .chip .chip-logo svg{width:18px;height:18px;display:block}
+      .logo-mono{fill:#111}
+      html[data-theme="dark"] .logo-mono{fill:#fff}
       .chip.active{border-color:var(--brand);background:var(--brand-soft);color:var(--ink)}
-      .chip.active .dot{background:var(--brand)}
+      .res-logo{width:22px;height:22px;flex:none;display:inline-grid;place-items:center}
+      .res-logo svg{width:22px;height:22px;display:block}
       .status{margin-top:14px;font-size:.93rem;border-radius:12px;padding:12px 14px;display:none}
       .status.show{display:block}
       .status.err{background:var(--err-soft);color:var(--err)}
@@ -209,7 +213,7 @@
           <span class="logo-mark" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></svg>
           </span>
-          <span>SociaLoad<small data-i18n="logoTag">Web Downloader</small></span>
+          <span>SociaLoad</span>
         </a>
         <div class="bar-spacer"></div>
         <div class="lang-switch" role="group" aria-label="Language / Bahasa">
@@ -294,13 +298,13 @@
           </form>
 
           <div class="platforms" id="platformChips" aria-label="Platform">
-            <span class="chip" data-p="tiktok"><span class="dot"></span>TikTok</span>
-            <span class="chip" data-p="instagram"><span class="dot"></span>Instagram</span>
-            <span class="chip" data-p="youtube"><span class="dot"></span>YouTube</span>
-            <span class="chip" data-p="facebook"><span class="dot"></span>Facebook</span>
-            <span class="chip" data-p="pinterest"><span class="dot"></span>Pinterest</span>
-            <span class="chip" data-p="x"><span class="dot"></span>X</span>
-            <span class="chip" data-p="terabox"><span class="dot"></span>TeraBox</span>
+            <span class="chip" data-p="tiktok"><span class="chip-logo" aria-hidden="true"><svg viewBox="0 0 24 24" class="logo-mono"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg></span>TikTok</span>
+            <span class="chip" data-p="instagram"><span class="chip-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#E1306C"><path d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.35 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.06 1.17-.25 1.8-.41 2.23a3.7 3.7 0 0 1-.9 1.38c-.42.42-.82.68-1.38.9-.42.16-1.06.35-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.06-1.8-.25-2.23-.41a3.7 3.7 0 0 1-1.38-.9 3.7 3.7 0 0 1-.9-1.38c-.16-.42-.35-1.06-.41-2.23C2.17 15.58 2.16 15.2 2.16 12s.01-3.58.07-4.85c.06-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.35 2.23-.41C8.42 2.17 8.8 2.16 12 2.16M12 0C8.74 0 8.33.01 7.05.07 5.78.13 4.9.33 4.14.63a5.9 5.9 0 0 0-2.13 1.38A5.9 5.9 0 0 0 .63 4.14C.33 4.9.13 5.78.07 7.05C.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.06 1.27.26 2.15.56 2.91.31.8.72 1.46 1.38 2.13a5.9 5.9 0 0 0 2.13 1.38c.76.3 1.64.5 2.91.56C8.33 23.99 8.74 24 12 24s3.67-.01 4.95-.07c1.27-.06 2.15-.26 2.91-.56a5.9 5.9 0 0 0 2.13-1.38 5.9 5.9 0 0 0 1.38-2.13c.3-.76.5-1.64.56-2.91.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.06-1.27-.26-2.15-.56-2.91a5.9 5.9 0 0 0-1.38-2.13A5.9 5.9 0 0 0 19.86.63C19.1.33 18.22.13 16.95.07 15.67.01 15.26 0 12 0zm0 5.84A6.16 6.16 0 1 0 18.16 12 6.16 6.16 0 0 0 12 5.84zm0 10.15A4 4 0 1 1 16 12a4 4 0 0 1-4 3.99zm7.85-10.4a1.44 1.44 0 1 1-2.88 0 1.44 1.44 0 0 1 2.88 0z"/></svg></span>Instagram</span>
+            <span class="chip" data-p="youtube"><span class="chip-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#FF0000"><path d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.5A3.02 3.02 0 0 0 .5 6.19C0 8.07 0 12 0 12s0 3.93.5 5.81a3.02 3.02 0 0 0 2.12 2.14c1.88.5 9.38.5 9.38.5s7.5 0 9.38-.5a3.02 3.02 0 0 0 2.12-2.14C24 15.93 24 12 24 12s0-3.93-.5-5.81zM9.55 15.57V8.43L15.82 12l-6.27 3.57z"/></svg></span>YouTube</span>
+            <span class="chip" data-p="facebook"><span class="chip-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#1877F2"><path d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.09 10.13 24v-8.44H7.08v-3.49h3.04V9.41c0-3.02 1.8-4.7 4.54-4.7 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.95.93-1.95 1.89v2.26h3.32l-.53 3.49h-2.8V24C19.62 23.09 24 18.1 24 12.07z"/></svg></span>Facebook</span>
+            <span class="chip" data-p="pinterest"><span class="chip-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#E60023"><path d="M12.02 0C5.4 0 .03 5.37.03 11.99c0 5.08 3.16 9.42 7.62 11.16-.11-.95-.2-2.4.04-3.44.22-.94 1.41-5.96 1.41-5.96s-.36-.72-.36-1.78c0-1.66.97-2.91 2.17-2.91 1.02 0 1.52.77 1.52 1.69 0 1.03-.65 2.57-.99 3.99-.29 1.19.6 2.17 1.77 2.17 2.13 0 3.77-2.25 3.77-5.49 0-2.86-2.06-4.87-5.01-4.87-3.41 0-5.41 2.56-5.41 5.2 0 1.03.39 2.14.89 2.74.1.12.11.23.09.35-.09.37-.3 1.2-.34 1.36-.05.23-.17.27-.4.17-1.5-.69-2.43-2.88-2.43-4.65 0-3.78 2.75-7.25 7.92-7.25 4.16 0 7.39 2.97 7.39 6.92 0 4.14-2.61 7.46-6.23 7.46-1.21 0-2.35-.63-2.76-1.38l-.75 2.85c-.27 1.05-1 2.35-1.5 3.15 1.12.34 2.31.53 3.55.53 6.61 0 11.99-5.36 11.99-11.99C23.97 5.37 18.62 0 12.02 0z"/></svg></span>Pinterest</span>
+            <span class="chip" data-p="x"><span class="chip-logo" aria-hidden="true"><svg viewBox="0 0 24 24" class="logo-mono"><path d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.41l-5.8-7.58-6.64 7.58H.47l8.6-9.83L0 1.15h7.59l5.24 6.93zm-1.29 19.5h2.04L6.49 3.24H4.3z"/></svg></span>X</span>
+            <span class="chip" data-p="terabox"><span class="chip-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#2F7BFF"><path d="M12 1.8 21 6.7v10.6l-9 4.9-9-4.9V6.7zm0 2.3L5.2 7.8 12 11.5l6.8-3.7zM5 9.9v6.3l6 3.27v-6.3zm14 0-6 3.27v6.3l6-3.27z"/></svg></span>TeraBox</span>
           </div>
 
           <div class="status" id="statusBox" role="status" aria-live="polite"></div>
@@ -312,7 +316,7 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9.5 5 2.5-5 2.5z" fill="currentColor" stroke="none"/></svg>
               </div>
               <div class="result-meta">
-                <div class="pname"><span id="resPlatform">—</span><span class="badge" data-i18n="detected">Terdeteksi</span></div>
+                <div class="pname"><span class="res-logo" id="resPlatformLogo" aria-hidden="true"></span><span id="resPlatform">—</span><span class="badge" data-i18n="detected">Terdeteksi</span></div>
                 <div class="ptitle" id="resTitle">—</div>
                 <div class="pmeta" id="resMeta"></div>
               </div>
@@ -375,7 +379,10 @@
         background:var(--surface);border:1px solid var(--line);border-radius:14px;
         padding:16px;display:flex;align-items:center;gap:12px;font-weight:700;
       }
-      .plat .pic{width:38px;height:38px;border-radius:11px;flex:none;display:grid;place-items:center;color:#fff;font-weight:800;font-size:.95rem}
+      .plat .pic{width:38px;height:38px;border-radius:11px;flex:none;display:grid;place-items:center;color:#fff;font-weight:800;font-size:.95rem;overflow:hidden}
+      .plat .pic svg{width:22px;height:22px;display:block;fill:#fff}
+      .plat .pic.pic-ig svg{width:24px;height:24px}
+      .plat .pic.pic-yt svg{width:24px;height:24px}
       .plat small{display:block;font-weight:500;color:var(--ink-3);font-size:.8rem}
       .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:26px;counter-reset:step}
       @media (max-width:900px){.steps{grid-template-columns:repeat(2,1fr)}}
@@ -426,13 +433,13 @@
           <p data-i18n="platLead">Satu tempat untuk mengunduh dari tujuh platform populer. Cukup tempel link postingan publik — tanpa login, tanpa ribet.</p>
         </div>
         <div class="plat-grid">
-          <div class="plat"><span class="pic" style="background:#111">♪</span><span>TikTok<small data-i18n="platVideo">Video &amp; audio</small></span></div>
-          <div class="plat"><span class="pic" style="background:linear-gradient(135deg,#f9ce34,#ee2a7b,#6228d7)">IG</span><span>Instagram<small data-i18n="platReels">Reels, video &amp; foto</small></span></div>
-          <div class="plat"><span class="pic" style="background:#ff0033">▶</span><span>YouTube<small data-i18n="platVideo">Video &amp; audio</small></span></div>
-          <div class="plat"><span class="pic" style="background:#1877f2">f</span><span>Facebook<small data-i18n="platVideo">Video &amp; audio</small></span></div>
-          <div class="plat"><span class="pic" style="background:#e60023">P</span><span>Pinterest<small data-i18n="platPin">Video &amp; foto</small></span></div>
-          <div class="plat"><span class="pic" style="background:#111">𝕏</span><span>X<small data-i18n="platVideo">Video &amp; audio</small></span></div>
-          <div class="plat"><span class="pic" style="background:#2f7bff">T</span><span>TeraBox<small data-i18n="platFile">File &amp; video</small></span></div>
+          <div class="plat"><span class="pic" style="background:#000" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg></span><span>TikTok<small data-i18n="platVideo">Video &amp; audio</small></span></div>
+          <div class="plat"><span class="pic pic-ig" style="background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.6" cy="6.4" r="1.15" fill="#fff" stroke="none"/></svg></span><span>Instagram<small data-i18n="platReels">Reels, video &amp; foto</small></span></div>
+          <div class="plat"><span class="pic pic-yt" style="background:#ff0000" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.5A3.02 3.02 0 0 0 .5 6.19C0 8.07 0 12 0 12s0 3.93.5 5.81a3.02 3.02 0 0 0 2.12 2.14c1.88.5 9.38.5 9.38.5s7.5 0 9.38-.5a3.02 3.02 0 0 0 2.12-2.14C24 15.93 24 12 24 12s0-3.93-.5-5.81zM9.55 15.57V8.43L15.82 12l-6.27 3.57z"/></svg></span><span>YouTube<small data-i18n="platVideo">Video &amp; audio</small></span></div>
+          <div class="plat"><span class="pic" style="background:#1877f2" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.09 10.13 24v-8.44H7.08v-3.49h3.04V9.41c0-3.02 1.8-4.7 4.54-4.7 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.95.93-1.95 1.89v2.26h3.32l-.53 3.49h-2.8V24C19.62 23.09 24 18.1 24 12.07z"/></svg></span><span>Facebook<small data-i18n="platVideo">Video &amp; audio</small></span></div>
+          <div class="plat"><span class="pic" style="background:#e60023" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12.02 0C5.4 0 .03 5.37.03 11.99c0 5.08 3.16 9.42 7.62 11.16-.11-.95-.2-2.4.04-3.44.22-.94 1.41-5.96 1.41-5.96s-.36-.72-.36-1.78c0-1.66.97-2.91 2.17-2.91 1.02 0 1.52.77 1.52 1.69 0 1.03-.65 2.57-.99 3.99-.29 1.19.6 2.17 1.77 2.17 2.13 0 3.77-2.25 3.77-5.49 0-2.86-2.06-4.87-5.01-4.87-3.41 0-5.41 2.56-5.41 5.2 0 1.03.39 2.14.89 2.74.1.12.11.23.09.35-.09.37-.3 1.2-.34 1.36-.05.23-.17.27-.4.17-1.5-.69-2.43-2.88-2.43-4.65 0-3.78 2.75-7.25 7.92-7.25 4.16 0 7.39 2.97 7.39 6.92 0 4.14-2.61 7.46-6.23 7.46-1.21 0-2.35-.63-2.76-1.38l-.75 2.85c-.27 1.05-1 2.35-1.5 3.15 1.12.34 2.31.53 3.55.53 6.61 0 11.99-5.36 11.99-11.99C23.97 5.37 18.62 0 12.02 0z"/></svg></span><span>Pinterest<small data-i18n="platPin">Video &amp; foto</small></span></div>
+          <div class="plat"><span class="pic" style="background:#000" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.41l-5.8-7.58-6.64 7.58H.47l8.6-9.83L0 1.15h7.59l5.24 6.93zm-1.29 19.5h2.04L6.49 3.24H4.3z"/></svg></span><span>X<small data-i18n="platVideo">Video &amp; audio</small></span></div>
+          <div class="plat"><span class="pic" style="background:linear-gradient(135deg,#5b9dff,#2f7bff)" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1.8 21 6.7v10.6l-9 4.9-9-4.9V6.7zm0 2.3L5.2 7.8 12 11.5l6.8-3.7zM5 9.9v6.3l6 3.27v-6.3zm14 0-6 3.27v6.3l6-3.27z"/></svg></span><span>TeraBox<small data-i18n="platFile">File &amp; video</small></span></div>
           <div class="plat"><span class="pic" style="background:var(--ok)">✓</span><span><span data-i18n="platMore">100% Gratis</span><small data-i18n="platMoreSub">Tanpa login &amp; tanpa install</small></span></div>
         </div>
       </section>
@@ -597,7 +604,7 @@
         /* ---------- i18n ---------- */
         var I18N = {
           id: {
-            logoTag:"Web Downloader", navHome:"Home", navFaq:"FAQ", navHow:"Cara Unduh", navAbout:"Tentang",
+            navHome:"Home", navFaq:"FAQ", navHow:"Cara Unduh", navAbout:"Tentang",
             drawerFoot:"Unduh media publik dari media sosial — gratis, tanpa login.",
             heroTitle:'Unduh Video &amp; Foto dari <span class="accent">Media Sosial</span>',
             heroLead:"Tempel link postingan publik dari TikTok, Instagram, YouTube, Facebook, Pinterest, X, atau TeraBox — lalu unduh sebagai video, audio, atau foto. Gratis dan tanpa login.",
@@ -660,7 +667,7 @@
             metaBy:"oleh", metaId:"ID konten"
           },
           en: {
-            logoTag:"Web Downloader", navHome:"Home", navFaq:"FAQ", navHow:"How to Download", navAbout:"About",
+            navHome:"Home", navFaq:"FAQ", navHow:"How to Download", navAbout:"About",
             drawerFoot:"Download public media from social platforms — free, no login.",
             heroTitle:'Download Videos &amp; Photos from <span class="accent">Social Media</span>',
             heroLead:"Paste a public post link from TikTok, Instagram, YouTube, Facebook, Pinterest, X, or TeraBox — then download it as video, audio, or photo. Free, no login needed.",
@@ -849,13 +856,41 @@
             });
         }
         function extFor(fmt){ return fmt === "mp3" ? "mp3" : (fmt === "photo" ? "jpg" : "mp4"); }
+        function slugifyTitle(s){
+          if(!s) return "";
+          var out = String(s).normalize("NFKD").replace(/[\u0300-\u036f]/g,"")
+            .toLowerCase().replace(/&/g," dan ").replace(/[^a-z0-9]+/g,"-")
+            .replace(/^-+|-+$/g,"").replace(/-{2,}/g,"-");
+          if(out.length > 60) out = out.slice(0,60).replace(/-+$/,"");
+          return out;
+        }
         function suggestName(){
           if(!state.platform) return "";
-          var base = "sociaload-" + state.platform.id + (state.info && state.info.id ? "-" + state.info.id : "");
-          return base + "." + extFor(state.format);
+          var rawTitle = (state.media && state.media.title) || "";
+          if(!rawTitle && state.info && state.info.title && state.info.title !== state.platform.name){
+            rawTitle = state.info.title.replace(/^(TikTok|Instagram|YouTube|Facebook|Pinterest|X|TeraBox)\s*[·•-]\s*/i,"");
+          }
+          var slug = slugifyTitle(rawTitle);
+          if(["reel","reels","video","videos","photo","photos","p","tv","watch","share"].indexOf(slug) !== -1) slug = "";
+          if(!slug && state.media && state.media.author) slug = slugifyTitle(state.media.author);
+          if(!slug && state.info && state.info.user) slug = slugifyTitle(state.info.user);
+          if(!slug && state.info && state.info.id) slug = String(state.info.id);
+          if(!slug) slug = "media";
+          return "sociaload-" + state.platform.id + "-" + slug + "." + extFor(state.format);
         }
+        var PLATFORM_LOGOS = {
+          tiktok:'<svg viewBox="0 0 24 24" class="logo-mono"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>',
+          instagram:'<svg viewBox="0 0 24 24" fill="#E1306C"><path d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.35 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.06 1.17-.25 1.8-.41 2.23a3.7 3.7 0 0 1-.9 1.38c-.42.42-.82.68-1.38.9-.42.16-1.06.35-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.06-1.8-.25-2.23-.41a3.7 3.7 0 0 1-1.38-.9 3.7 3.7 0 0 1-.9-1.38c-.16-.42-.35-1.06-.41-2.23C2.17 15.58 2.16 15.2 2.16 12s.01-3.58.07-4.85c.06-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.35 2.23-.41C8.42 2.17 8.8 2.16 12 2.16M12 0C8.74 0 8.33.01 7.05.07 5.78.13 4.9.33 4.14.63a5.9 5.9 0 0 0-2.13 1.38A5.9 5.9 0 0 0 .63 4.14C.33 4.9.13 5.78.07 7.05C.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.06 1.27.26 2.15.56 2.91.31.8.72 1.46 1.38 2.13a5.9 5.9 0 0 0 2.13 1.38c.76.3 1.64.5 2.91.56C8.33 23.99 8.74 24 12 24s3.67-.01 4.95-.07c1.27-.06 2.15-.26 2.91-.56a5.9 5.9 0 0 0 2.13-1.38 5.9 5.9 0 0 0 1.38-2.13c.3-.76.5-1.64.56-2.91.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.06-1.27-.26-2.15-.56-2.91a5.9 5.9 0 0 0-1.38-2.13A5.9 5.9 0 0 0 19.86.63C19.1.33 18.22.13 16.95.07 15.67.01 15.26 0 12 0zm0 5.84A6.16 6.16 0 1 0 18.16 12 6.16 6.16 0 0 0 12 5.84zm0 10.15A4 4 0 1 1 16 12a4 4 0 0 1-4 3.99zm7.85-10.4a1.44 1.44 0 1 1-2.88 0 1.44 1.44 0 0 1 2.88 0z"/></svg>',
+          youtube:'<svg viewBox="0 0 24 24" fill="#FF0000"><path d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.5A3.02 3.02 0 0 0 .5 6.19C0 8.07 0 12 0 12s0 3.93.5 5.81a3.02 3.02 0 0 0 2.12 2.14c1.88.5 9.38.5 9.38.5s7.5 0 9.38-.5a3.02 3.02 0 0 0 2.12-2.14C24 15.93 24 12 24 12s0-3.93-.5-5.81zM9.55 15.57V8.43L15.82 12l-6.27 3.57z"/></svg>',
+          facebook:'<svg viewBox="0 0 24 24" fill="#1877F2"><path d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.09 10.13 24v-8.44H7.08v-3.49h3.04V9.41c0-3.02 1.8-4.7 4.54-4.7 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.95.93-1.95 1.89v2.26h3.32l-.53 3.49h-2.8V24C19.62 23.09 24 18.1 24 12.07z"/></svg>',
+          pinterest:'<svg viewBox="0 0 24 24" fill="#E60023"><path d="M12.02 0C5.4 0 .03 5.37.03 11.99c0 5.08 3.16 9.42 7.62 11.16-.11-.95-.2-2.4.04-3.44.22-.94 1.41-5.96 1.41-5.96s-.36-.72-.36-1.78c0-1.66.97-2.91 2.17-2.91 1.02 0 1.52.77 1.52 1.69 0 1.03-.65 2.57-.99 3.99-.29 1.19.6 2.17 1.77 2.17 2.13 0 3.77-2.25 3.77-5.49 0-2.86-2.06-4.87-5.01-4.87-3.41 0-5.41 2.56-5.41 5.2 0 1.03.39 2.14.89 2.74.1.12.11.23.09.35-.09.37-.3 1.2-.34 1.36-.05.23-.17.27-.4.17-1.5-.69-2.43-2.88-2.43-4.65 0-3.78 2.75-7.25 7.92-7.25 4.16 0 7.39 2.97 7.39 6.92 0 4.14-2.61 7.46-6.23 7.46-1.21 0-2.35-.63-2.76-1.38l-.75 2.85c-.27 1.05-1 2.35-1.5 3.15 1.12.34 2.31.53 3.55.53 6.61 0 11.99-5.36 11.99-11.99C23.97 5.37 18.62 0 12.02 0z"/></svg>',
+          x:'<svg viewBox="0 0 24 24" class="logo-mono"><path d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.41l-5.8-7.58-6.64 7.58H.47l8.6-9.83L0 1.15h7.59l5.24 6.93zm-1.29 19.5h2.04L6.49 3.24H4.3z"/></svg>',
+          terabox:'<svg viewBox="0 0 24 24" fill="#2F7BFF"><path d="M12 1.8 21 6.7v10.6l-9 4.9-9-4.9V6.7zm0 2.3L5.2 7.8 12 11.5l6.8-3.7zM5 9.9v6.3l6 3.27v-6.3zm14 0-6 3.27v6.3l6-3.27z"/></svg>'
+        };
         function refreshResult(){
           $("resPlatform").textContent = state.platform.name;
+          var logoEl = $("resPlatformLogo");
+          if(logoEl) logoEl.innerHTML = PLATFORM_LOGOS[state.platform.id] || "";
           var title = (state.media && state.media.title) || state.info.title || state.platform.name;
           $("resTitle").textContent = title;
           var metaBits = [];
