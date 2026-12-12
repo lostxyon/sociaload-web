@@ -739,7 +739,7 @@
             q1:"Apakah SociaLoad Web gratis?",
             a1:"Ya, gratis dipakai langsung dari browser. Tidak ada biaya langganan dan tidak perlu membuat akun.",
             q2:"Kenapa link Instagram saya tidak bisa diambil?",
-            a2:"Pastikan postingan bersifat publik. Konten privat atau yang dibatasi umur tidak bisa diunduh tanpa login — dan SociaLoad memang tidak pernah meminta login, demi keamanan akunmu.",
+            a2:"Pastikan postingan bersifat publik dan link-nya disalin dari tombol Bagikan pada postingan/Reels (instagram.com/reel/… atau /p/…), bukan link profil. Konten privat atau yang dibatasi umur tidak bisa diunduh tanpa login — dan SociaLoad memang tidak pernah meminta login, demi keamanan akunmu. Kalau di web tetap gagal, aplikasi SociaLoad Android bisa mengambil Instagram publik tanpa login.",
             q3:"Platform apa saja yang didukung?",
             a3:"TikTok, Instagram, YouTube, Facebook, Pinterest, X, dan TeraBox. Tempel link postingan publik dari platform tersebut, lalu pilih format MP4, MP3, atau foto.",
             q4:"Apakah bisa unduh tanpa watermark?",
@@ -781,6 +781,8 @@
             stOkBasic:"Link valid dan platform terdeteksi. Untuk platform ini, pengambilan file dibantu aplikasi SociaLoad Android — atau buka postingannya langsung dari tombol di bawah.",
             stFail:"Media tidak bisa diambil. Pastikan postingan bersifat publik — konten privat atau yang dibatasi umur tidak bisa diunduh tanpa login.",
             noteApp:"Pengambilan file untuk platform ini dijalankan lewat aplikasi SociaLoad Android (gratis). Ketuk “Unduh Sekarang” untuk mengambil aplikasinya dari GitHub.",
+            stIgNoCode:"Link Instagram ini belum berisi postingan. Salin link dari tombol Bagikan pada postingan/Reels-nya (formatnya instagram.com/reel/… atau instagram.com/p/…), lalu tempel di sini.",
+            noteIg:"Instagram membatasi pengambilan langsung dari browser, jadi preview file ini tidak selalu bisa tampil di web. Kalau unduhan tidak mulai, buka postingan aslinya — atau pakai aplikasi SociaLoad Android (gratis) yang bisa mengambil Instagram publik tanpa login. Ketuk “Unduh Sekarang” untuk mengambil aplikasinya dari GitHub.",
             noteReady:"File diambil langsung dari sumbernya ke perangkatmu. Hormati hak cipta pemilik konten — gunakan untuk keperluan pribadi.",
             previewHint:"Preview — ketuk putar untuk menonton di sini",
             downloading:"Mengunduh…", downloadDone:"Unduhan dimulai — file langsung tersimpan ke perangkatmu.",
@@ -824,7 +826,7 @@
             q1:"Is SociaLoad Web free?",
             a1:"Yes — free to use right in your browser. No subscription and no account to create.",
             q2:"Why can't my Instagram link be fetched?",
-            a2:"Make sure the post is public. Private or age-restricted content cannot be downloaded without logging in — and SociaLoad never asks for your login, to keep your account safe.",
+            a2:"Make sure the post is public and the link was copied from the Share button on the post/Reel (instagram.com/reel/… or /p/…), not a profile link. Private or age-restricted content cannot be downloaded without logging in — and SociaLoad never asks for your login, to keep your account safe. If the web still fails, the SociaLoad Android app can fetch public Instagram posts with no login.",
             q3:"Which platforms are supported?",
             a3:"TikTok, Instagram, YouTube, Facebook, Pinterest, X, and TeraBox. Paste a public post link from any of them, then choose MP4, MP3, or photo format.",
             q4:"Can I download without a watermark?",
@@ -866,6 +868,8 @@
             stOkBasic:"Link is valid and the platform was detected. For this platform, file fetching is handled by the SociaLoad Android app — or open the post directly with the button below.",
             stFail:"The media couldn't be fetched. Make sure the post is public — private or age-restricted content can't be downloaded without login.",
             noteApp:"Fetching files for this platform runs through the SociaLoad Android app (free). Tap “Download Now” to get the app from GitHub.",
+            stIgNoCode:"This Instagram link doesn't point to a post yet. Copy the link from the Share button on the post/Reel (it looks like instagram.com/reel/… or instagram.com/p/…), then paste it here.",
+            noteIg:"Instagram restricts direct fetching from browsers, so this file's preview can't always load on the web. If the download doesn't start, open the original post — or use the SociaLoad Android app (free), which can fetch public Instagram posts with no login. Tap “Download Now” to get the app from GitHub.",
             noteReady:"The file is fetched directly from its source to your device. Respect the owner's copyright — personal use only.",
             previewHint:"Preview — tap play to watch it here",
             downloading:"Downloading…", downloadDone:"Download started — the file is saved straight to your device.",
@@ -896,7 +900,7 @@
         /* ---------- Downloader ---------- */
         var PLATFORMS = [
           { id:"tiktok",    name:"TikTok",    hosts:["tiktok.com"] },
-          { id:"instagram", name:"Instagram", hosts:["instagram.com"] },
+          { id:"instagram", name:"Instagram", hosts:["instagram.com","instagr.am"] },
           { id:"youtube",   name:"YouTube",   hosts:["youtube.com","youtu.be"] },
           { id:"facebook",  name:"Facebook",  hosts:["facebook.com","fb.watch","fb.com"] },
           { id:"pinterest", name:"Pinterest", hosts:["pinterest.com","pin.it"] },
@@ -945,8 +949,18 @@
               info.title = "YouTube"; info.meta = vid ? (t("metaId") + ": " + vid) : ""; info.id = vid;
             } else if(platform.id === "instagram"){
               var seg = path.split("/").filter(Boolean);
-              info.title = "Instagram" + (seg[0] ? " · " + seg[0] : "");
-              info.meta = seg[1] ? (t("metaId") + ": " + seg[1]) : ""; info.id = seg[1] || "";
+              var kinds = ["p","reel","reels","tv"];
+              var ki = -1;
+              for(var k=0;k<seg.length;k++){ if(kinds.indexOf(seg[k]) !== -1){ ki = k; break; } }
+              if(ki !== -1 && seg[ki+1]){
+                info.kind = seg[ki] === "reels" ? "reel" : seg[ki];
+                info.code = seg[ki+1]; info.id = seg[ki+1];
+                info.title = "Instagram · " + info.kind;
+                info.meta = t("metaId") + ": " + seg[ki+1];
+                if(ki > 0) info.user = seg[ki-1];
+              } else {
+                info.title = "Instagram"; info.code = ""; info.id = "";
+              }
             } else if(platform.id === "x"){
               var sx = path.split("/").filter(Boolean);
               info.title = sx[0] ? ("X · @" + sx[0]) : "X";
@@ -997,6 +1011,90 @@
               if(!j || j.error) throw new Error("no meta");
               return { title: j.title || "", author: j.author_name || "", cover: j.thumbnail_url || "" };
             });
+        }
+        function fetchText(url, ms){
+          return new Promise(function(resolve, reject){
+            var ctl = ("AbortController" in window) ? new AbortController() : null;
+            var timer = setTimeout(function(){ if(ctl) ctl.abort(); reject(new Error("timeout")); }, ms || 12000);
+            fetch(url, ctl ? { signal: ctl.signal } : {})
+              .then(function(r){ clearTimeout(timer); if(!r.ok) throw new Error("http " + r.status); return r.text(); })
+              .then(resolve, function(err){ clearTimeout(timer); reject(err); });
+          });
+        }
+        function ogFrom(html){
+          var out = {};
+          try{
+            var doc = new DOMParser().parseFromString(html, "text/html");
+            doc.querySelectorAll("meta").forEach(function(m){
+              var key = m.getAttribute("property") || m.getAttribute("name") || "";
+              var val = m.getAttribute("content") || "";
+              if(key && val && !out[key]) out[key] = val;
+            });
+          }catch(e){}
+          return out;
+        }
+        function mediaFromOg(og){
+          var video = og["og:video:secure_url"] || og["og:video"] || og["twitter:player:stream"] || "";
+          var image = og["og:image"] || og["twitter:image"] || "";
+          if(!video && !image) return null;
+          var title = og["og:title"] || og["twitter:title"] || "";
+          var desc = og["og:description"] || "";
+          var author = "";
+          var am = desc.match(/^(.*?)\s+on Instagram:/) || title.match(/^(.*?)\s+on Instagram:/);
+          if(am) author = am[1].replace(/^@?/, "@");
+          return {
+            title: desc || title,
+            author: author,
+            cover: image,
+            videoHd: video, videoNowm: video, videoWm: "",
+            music: "",
+            images: (!video && image) ? [image] : []
+          };
+        }
+        function mediaFromEmbedHtml(html){
+          function grab(key){
+            var m = html.match(new RegExp('"' + key + '":"((?:[^"\\\\]|\\\\.)*)"'));
+            if(!m) return "";
+            try{ return JSON.parse('"' + m[1] + '"'); }catch(e){ return m[1].replace(/\\u0026/g,"&").replace(/\\\//g,"/"); }
+          }
+          var video = grab("video_url"), image = grab("display_url");
+          if(!video && !image) return null;
+          var og = ogFrom(html);
+          return {
+            title: grab("caption") || og["og:title"] || "",
+            author: "",
+            cover: image || og["og:image"] || "",
+            videoHd: video, videoNowm: video, videoWm: "",
+            music: "",
+            images: (!video && image) ? [image] : []
+          };
+        }
+        /* Instagram has no noembed provider (every IG link failed there), so it
+           gets its own chain: the ddinstagram embed page and Instagram's own
+           embed page, both read through a CORS proxy, parsing the public
+           og:/JSON media tags. Returns null when nothing public is fetchable. */
+        function resolveInstagram(url, info){
+          if(!info || !info.code) return Promise.reject(new Error("no code"));
+          var kind = info.kind || "p";
+          var ddUrl = "https://www.ddinstagram.com/" + kind + "/" + info.code + "/";
+          var embedUrl = "https://www.instagram.com/" + kind + "/" + info.code + "/embed/captioned/";
+          var proxies = [
+            function(u){ return "https://api.allorigins.win/raw?url=" + encodeURIComponent(u); },
+            function(u){ return "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(u); }
+          ];
+          function tryOg(i){
+            if(i >= proxies.length) return Promise.reject(new Error("og fail"));
+            return fetchText(proxies[i](ddUrl), 12000)
+              .then(function(html){ var m = mediaFromOg(ogFrom(html)); if(!m) throw new Error("no og media"); return m; })
+              .catch(function(){ return tryOg(i + 1); });
+          }
+          function tryEmbed(i){
+            if(i >= proxies.length) return Promise.reject(new Error("embed fail"));
+            return fetchText(proxies[i](embedUrl), 12000)
+              .then(function(html){ var m = mediaFromEmbedHtml(html); if(!m) throw new Error("no embed media"); return m; })
+              .catch(function(){ return tryEmbed(i + 1); });
+          }
+          return tryOg(0).catch(function(){ return tryEmbed(0); }).catch(function(){ return null; });
         }
         function extFor(fmt){ return fmt === "mp3" ? "mp3" : (fmt === "photo" ? "jpg" : "mp4"); }
         function slugifyTitle(s){
@@ -1091,7 +1189,8 @@
           $("openPostBtn").setAttribute("href", state.url);
           $("filenameInput").value = suggestName();
           $("qualityField").style.display = state.format === "mp4" ? "" : "none";
-          $("resultNote").textContent = state.media ? t("noteReady") : t("noteApp");
+          var hasFile = state.media && (state.media.videoHd || state.media.music || (state.media.images && state.media.images.length));
+          $("resultNote").textContent = hasFile ? t("noteReady") : (state.platform.id === "instagram" ? t("noteIg") : t("noteApp"));
           resultPanel.classList.add("show");
           updatePreview();
         }
@@ -1107,12 +1206,15 @@
           if(q === "sd") return state.media.videoNowm || state.media.videoHd || null;
           return state.media.videoHd || state.media.videoNowm || null;
         }
+        function setFormat(f){
+          state.format = f;
+          $("formatSeg").querySelectorAll("button").forEach(function(x){
+            x.setAttribute("aria-pressed", x.getAttribute("data-f") === f ? "true" : "false");
+          });
+        }
         $("formatSeg").querySelectorAll("button").forEach(function(b){
           b.addEventListener("click", function(){
-            state.format = b.getAttribute("data-f");
-            $("formatSeg").querySelectorAll("button").forEach(function(x){
-              x.setAttribute("aria-pressed", x === b ? "true" : "false");
-            });
+            setFormat(b.getAttribute("data-f"));
             if(state.platform) refreshResult();
           });
         });
@@ -1135,20 +1237,27 @@
           state.platform = platform; state.url = u.href; state.info = parseInfo(platform, u);
           highlightChip(platform.id);
           setStatus("info", t("stAnalyzing"));
+          if(platform.id === "instagram" && !(state.info && state.info.code)){
+            setStatus("err", t("stIgNoCode"));
+            return;
+          }
           var jobs = [];
           if(platform.id === "tiktok"){
             jobs.push(resolveTikTok(u.href).then(function(m){ state.media = m; }).catch(function(){}));
-          } else if(platform.id === "youtube" || platform.id === "instagram" || platform.id === "facebook" || platform.id === "x" || platform.id === "pinterest"){
+          } else if(platform.id === "instagram"){
+            jobs.push(resolveInstagram(u.href, state.info).then(function(m){ if(m) state.media = m; }).catch(function(){}));
+          } else if(platform.id === "youtube" || platform.id === "facebook" || platform.id === "x" || platform.id === "pinterest"){
             jobs.push(resolveMeta(u.href).then(function(m){
               state.media = { title:m.title, author:m.author, cover:m.cover, images:[] };
             }).catch(function(){}));
           }
           Promise.all(jobs).then(function(){
+            if(state.media && !state.media.videoHd && state.media.images && state.media.images.length){
+              setFormat("photo");
+            }
             refreshResult();
             if(state.media && (state.media.videoHd || state.media.music || (state.media.images && state.media.images.length))){
               setStatus("ok", t("stOk"));
-            } else if(platform.id === "instagram" && !state.media){
-              setStatus("err", t("stFail"));
             } else {
               setStatus("ok", t("stOkBasic"));
             }
