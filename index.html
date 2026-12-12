@@ -739,7 +739,7 @@
             q1:"Apakah SociaLoad Web gratis?",
             a1:"Ya, gratis dipakai langsung dari browser. Tidak ada biaya langganan dan tidak perlu membuat akun.",
             q2:"Kenapa link Instagram saya tidak bisa diambil?",
-            a2:"Pastikan postingan bersifat publik dan link-nya disalin dari tombol Bagikan pada postingan/Reels (instagram.com/reel/… atau /p/…), bukan link profil. Konten privat atau yang dibatasi umur tidak bisa diunduh tanpa login — dan SociaLoad memang tidak pernah meminta login, demi keamanan akunmu. Postingan publik bisa langsung diunduh di web ini, tanpa masuk aplikasi Instagram dan tanpa install aplikasi apa pun — kalau sekali gagal, ketuk Analisis lagi lalu Unduh Sekarang.",
+            a2:"Pastikan postingan bersifat publik dan link-nya disalin dari tombol Bagikan pada postingan/Reels (instagram.com/reel/… atau /p/…), bukan link profil. Konten privat atau yang dibatasi umur tidak bisa diunduh tanpa login — dan SociaLoad memang tidak pernah meminta login, demi keamanan akunmu. SociaLoad Web mencoba banyak sumber cadangan supaya postingan publik bisa langsung diunduh di web, tanpa masuk aplikasi Instagram. Kadang Instagram memblokir semua pengambilan dari web untuk sementara — kalau itu terjadi, tunggu beberapa saat lalu coba lagi, atau pakai aplikasi SociaLoad Android yang mesin unduhnya lebih kuat untuk Instagram.",
             q3:"Platform apa saja yang didukung?",
             a3:"TikTok, Instagram, YouTube, Facebook, Pinterest, X, dan TeraBox. Tempel link postingan publik dari platform tersebut, lalu pilih format MP4, MP3, atau foto.",
             q4:"Apakah bisa unduh tanpa watermark?",
@@ -782,6 +782,8 @@
             stFail:"Media tidak bisa diambil. Pastikan postingan bersifat publik — konten privat atau yang dibatasi umur tidak bisa diunduh tanpa login.",
             noteApp:"Ketuk “Unduh Sekarang” — file diambil dan diunduh langsung di web ini, tanpa masuk aplikasi dan tanpa install apa pun.",
             stIgNoCode:"Link Instagram ini belum berisi postingan. Salin link dari tombol Bagikan pada postingan/Reels-nya (formatnya instagram.com/reel/… atau instagram.com/p/…), lalu tempel di sini.",
+            stIgBlocked:"Instagram sedang memblokir pengambilan file untuk link ini dari web (semua sumber cadangan sudah dicoba). Ini batas dari sisi Instagram, bukan link kamu. Coba lagi beberapa saat lagi, pastikan postingannya publik, atau pakai aplikasi SociaLoad Android yang mesin unduhnya lebih kuat untuk Instagram.",
+            noteIgBlocked:"Semua sumber cadangan Instagram sudah dicoba tapi Instagram sedang memblokirnya dari web. Ketuk “Unduh Sekarang” untuk mencoba sekali lagi, tunggu beberapa saat lalu ulangi, atau gunakan aplikasi SociaLoad Android untuk link ini.",
             noteIg:"File Instagram ini diunduh langsung di web — tanpa masuk aplikasi Instagram dan tanpa login. Ketuk “Unduh Sekarang”, file langsung tersimpan ke perangkatmu. Kalau sekali gagal, ketuk tombolnya sekali lagi (sumber cadangannya akan dicoba otomatis).",
             noteReady:"File diambil langsung dari sumbernya ke perangkatmu. Hormati hak cipta pemilik konten — gunakan untuk keperluan pribadi.",
             previewHint:"Preview — ketuk putar untuk menonton di sini",
@@ -826,7 +828,7 @@
             q1:"Is SociaLoad Web free?",
             a1:"Yes — free to use right in your browser. No subscription and no account to create.",
             q2:"Why can't my Instagram link be fetched?",
-            a2:"Make sure the post is public and the link was copied from the Share button on the post/Reel (instagram.com/reel/… or /p/…), not a profile link. Private or age-restricted content cannot be downloaded without logging in — and SociaLoad never asks for your login, to keep your account safe. Public posts download right here on the web — no Instagram app and no install needed. If it fails once, tap Analyze again, then Download Now.",
+            a2:"Make sure the post is public and the link was copied from the Share button on the post/Reel (instagram.com/reel/… or /p/…), not a profile link. Private or age-restricted content cannot be downloaded without logging in — and SociaLoad never asks for your login, to keep your account safe. SociaLoad Web tries many backup sources so public posts download right here, with no Instagram app needed. Sometimes Instagram temporarily blocks every web fetch — if that happens, wait a bit and try again, or use the SociaLoad Android app, whose download engine is stronger for Instagram.",
             q3:"Which platforms are supported?",
             a3:"TikTok, Instagram, YouTube, Facebook, Pinterest, X, and TeraBox. Paste a public post link from any of them, then choose MP4, MP3, or photo format.",
             q4:"Can I download without a watermark?",
@@ -869,6 +871,8 @@
             stFail:"The media couldn't be fetched. Make sure the post is public — private or age-restricted content can't be downloaded without login.",
             noteApp:"Tap “Download Now” — the file is fetched and downloaded right here on the web, no app and no install needed.",
             stIgNoCode:"This Instagram link doesn't point to a post yet. Copy the link from the Share button on the post/Reel (it looks like instagram.com/reel/… or instagram.com/p/…), then paste it here.",
+            stIgBlocked:"Instagram is currently blocking web downloads for this link (every backup source was tried). That's a limit on Instagram's side, not your link. Try again in a little while, make sure the post is public, or use the SociaLoad Android app, whose download engine is stronger for Instagram.",
+            noteIgBlocked:"Every Instagram backup source was tried, but Instagram is blocking them from the web right now. Tap “Download Now” to try once more, wait a bit and retry, or use the SociaLoad Android app for this link.",
             noteIg:"This Instagram file downloads right here on the web — no Instagram app, no login. Tap “Download Now” and the file saves straight to your device. If it fails once, tap it again (a backup source is tried automatically).",
             noteReady:"The file is fetched directly from its source to your device. Respect the owner's copyright — personal use only.",
             previewHint:"Preview — tap play to watch it here",
@@ -1082,7 +1086,10 @@
           function(u){ return "https://api.allorigins.win/raw?url=" + encodeURIComponent(u); },
           function(u){ return "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(u); },
           function(u){ return "https://corsproxy.io/?url=" + encodeURIComponent(u); },
-          function(u){ return "https://api.cors.lol/?url=" + encodeURIComponent(u); }
+          function(u){ return "https://api.cors.lol/?url=" + encodeURIComponent(u); },
+          function(u){ return "https://proxy.cors.sh/" + u; },
+          function(u){ return "https://cors.eu.org/" + u; },
+          function(u){ return "https://test.cors.workers.dev/?" + u; }
         ];
         function fetchTextViaProxy(url, ms){
           function attempt(i){
@@ -1110,21 +1117,127 @@
           return attempt(0);
         }
         function mediaFromAnyHtml(html){
-          return mediaFromOg(ogFrom(html)) || mediaFromEmbedHtml(html);
+          var m = mediaFromOg(ogFrom(html)) || mediaFromEmbedHtml(html);
+          if(m && (m.videoHd || (m.images && m.images.length))) return m;
+          /* Last-resort scan: embed mirrors sometimes bury the direct CDN
+             file in inline JSON/scripts instead of og: tags. Decode the
+             common escapes, then look for a real .mp4 (video) or a large
+             scontent .jpg (photo) anywhere in the raw HTML. */
+          try{
+            var raw = String(html || "")
+              .replace(/\\u0026/gi, "&").replace(/&amp;/g, "&")
+              .replace(/\\\//g, "/").replace(/\\u003d/gi, "=");
+            var vm = raw.match(/https:\/\/[^"'\\\s<>]+\.mp4(?:\?[^"'\\\s<>]*)?/);
+            var im = raw.match(/https:\/\/[^"'\\\s<>]*(?:scontent|fbcdn)[^"'\\\s<>]+\.(?:jpg|jpeg|webp)(?:\?[^"'\\\s<>]*)?/i);
+            if(vm || im){
+              var og = ogFrom(html);
+              return {
+                title: (m && m.title) || og["og:title"] || og["og:description"] || "",
+                author: (m && m.author) || "",
+                cover: (m && m.cover) || im || og["og:image"] || "",
+                videoHd: vm || "", videoNowm: vm || "", videoWm: "",
+                music: "",
+                images: (!vm && im) ? [im] : []
+              };
+            }
+          }catch(e){}
+          return m;
+        }
+        function fetchJsonPost(url, body, ms){
+          return new Promise(function(resolve, reject){
+            var ctl = ("AbortController" in window) ? new AbortController() : null;
+            var timer = setTimeout(function(){ if(ctl) ctl.abort(); reject(new Error("timeout")); }, ms || 15000);
+            fetch(url, {
+              method: "POST",
+              headers: { "Accept": "application/json", "Content-Type": "application/json" },
+              body: JSON.stringify(body),
+              signal: ctl ? ctl.signal : undefined
+            }).then(function(r){ clearTimeout(timer); if(!r.ok) throw new Error("http " + r.status); return r.json(); })
+              .then(resolve, function(err){ clearTimeout(timer); reject(err); });
+          });
+        }
+        /* Cobalt (open-source downloader engine) community instances — a POST
+           returns a direct file URL for the post. Tried first because when
+           one is up it resolves IG reels that embed mirrors can't. */
+        var COBALT_INSTANCES = [
+          "https://cobalt-api.kwiatekmiki.com/",
+          "https://api.cobalt.blackcat.sweeux.org/",
+          "https://cobalt-api.ayo.icu/",
+          "https://api.cobalt.tools/"
+        ];
+        function resolveViaCobalt(url){
+          function attempt(i){
+            if(i >= COBALT_INSTANCES.length) return null;
+            return fetchJsonPost(COBALT_INSTANCES[i], { url: url, videoQuality: "max", downloadMode: "auto" }, 15000)
+              .then(function(j){
+                if(!j) throw new Error("empty");
+                if(j.status === "tunnel" || j.status === "redirect"){
+                  if(!j.url) throw new Error("no url");
+                  return { title: j.filename || "", author: "", cover: "", videoHd: j.url, videoNowm: j.url, videoWm: "", music: "", images: [], directFile: true };
+                }
+                if(j.status === "picker" && Array.isArray(j.picker) && j.picker.length){
+                  var vids = j.picker.filter(function(p){ return p && p.type === "video" && p.url; });
+                  var photos = j.picker.filter(function(p){ return p && p.type === "photo" && p.url; });
+                  var first = vids[0] || photos[0];
+                  if(!first) throw new Error("empty picker");
+                  return {
+                    title: "", author: "", cover: photos[0] ? photos[0].url : "",
+                    videoHd: vids[0] ? vids[0].url : "", videoNowm: vids[0] ? vids[0].url : "", videoWm: "",
+                    music: j.audio || "",
+                    images: photos.map(function(p){ return p.url; }),
+                    directFile: true
+                  };
+                }
+                throw new Error("cobalt status " + (j.status || "?"));
+              })
+              .catch(function(){ return attempt(i + 1); });
+          }
+          return attempt(0);
+        }
+        /* VKrDownloader public API — returns ready download links per quality. */
+        function resolveViaVkr(url){
+          return fetchJson("https://vkrdownloader.xyz/server/src.php?q=" + encodeURIComponent(url), 18000)
+            .then(function(j){
+              var list = (j && j.data && Array.isArray(j.data.downloads)) ? j.data.downloads : [];
+              var best = null, bestQ = -1;
+              list.forEach(function(d){
+                if(!d || !d.url) return;
+                var q = parseInt(String(d.format_id || d.quality || "0"), 10) || 0;
+                if(/mp4|video/i.test(String(d.ext || d.type || "mp4")) && q >= bestQ){ best = d; bestQ = q; }
+              });
+              if(!best) throw new Error("no downloads");
+              return {
+                title: (j.data && j.data.title) || "", author: "",
+                cover: (j.data && j.data.thumbnail) || "",
+                videoHd: best.url, videoNowm: best.url, videoWm: "",
+                music: "", images: [], directFile: true
+              };
+            })
+            .catch(function(){ return null; });
         }
         function resolveInstagram(url, info){
           if(!info || !info.code) return Promise.reject(new Error("no code"));
           var kind = (info.kind || "p") === "reels" ? "reel" : (info.kind || "p");
-          /* Every public, no-login source for the same post — tried in order
+          var canonical = "https://www.instagram.com/" + kind + "/" + info.code + "/";
+          /* Every public, no-login route for the same post — tried in order
              until one returns a real video/photo URL. None of these needs
-             the Instagram app or an Instagram login. */
+             the Instagram app or an Instagram login:
+             1) Cobalt engine instances (direct file URL)
+             2) VKrDownloader API (direct file URL)
+             3) ddinstagram / kkinstagram / vxinstagram embed mirrors and
+                Instagram's own embed page, read through the CORS-proxy
+                chain, parsing og:/JSON/direct-CDN media tags. */
           var sources = [
             "https://www.ddinstagram.com/" + kind + "/" + info.code + "/",
+            "https://ddinstagram.com/" + kind + "/" + info.code + "/",
             "https://d.ddinstagram.com/" + kind + "/" + info.code + "/",
-            "https://www.ddinstagram.com/" + kind + "/" + info.code,
+            "https://g.ddinstagram.com/" + kind + "/" + info.code + "/",
             "https://www.kkinstagram.com/" + kind + "/" + info.code + "/",
+            "https://kkinstagram.com/" + kind + "/" + info.code + "/",
+            "https://www.vxinstagram.com/" + kind + "/" + info.code + "/",
             "https://www.instagram.com/" + kind + "/" + info.code + "/embed/captioned/",
-            "https://www.instagram.com/" + kind + "/" + info.code + "/embed/"
+            "https://www.instagram.com/" + kind + "/" + info.code + "/embed/",
+            canonical
           ];
           function trySource(i){
             if(i >= sources.length) return null;
@@ -1139,7 +1252,9 @@
               })
               .catch(function(){ return trySource(i + 1); });
           }
-          return trySource(0);
+          return resolveViaCobalt(canonical)
+            .then(function(m){ return m || resolveViaVkr(canonical); })
+            .then(function(m){ return m || trySource(0); });
         }
         function extFor(fmt){ return fmt === "mp3" ? "mp3" : (fmt === "photo" ? "jpg" : "mp4"); }
         function slugifyTitle(s){
@@ -1303,6 +1418,12 @@
             refreshResult();
             if(state.media && (state.media.videoHd || state.media.music || (state.media.images && state.media.images.length))){
               setStatus("ok", t("stOk"));
+            } else if(platform.id === "instagram"){
+              /* Every IG route was tried and Instagram blocked them all —
+                 say so honestly instead of a fake "ready" state. The
+                 Download button still re-runs the whole chain on tap. */
+              setStatus("err", t("stIgBlocked"));
+              $("resultNote").textContent = t("noteIgBlocked");
             } else {
               setStatus("ok", t("stOkBasic"));
             }
@@ -1353,7 +1474,12 @@
           }).then(doDownload).then(function(){ restore(); })
             .catch(function(){
               restore();
-              setStatus("err", t("downloadFail"));
+              if(state.platform && state.platform.id === "instagram" && !mediaUrlFor()){
+                setStatus("err", t("stIgBlocked"));
+                $("resultNote").textContent = t("noteIgBlocked");
+              } else {
+                setStatus("err", t("downloadFail"));
+              }
             });
         });
 
