@@ -83,32 +83,50 @@
   .search input::placeholder{color:var(--faint)}
   .search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);opacity:.7}
 
-  /* ---------- cards ---------- */
-  .grid{display:grid;gap:16px}
+  /* ---------- cards: ringkas di awal, ketuk buat buka detail ---------- */
+  .grid{display:grid;gap:14px;align-items:start}
   @media(min-width:820px){.grid{grid-template-columns:1fr 1fr}.grid .featured{grid-column:1/-1}}
   .card{
     background:linear-gradient(180deg,var(--card2),var(--card));
     border:1px solid var(--line-soft);border-radius:var(--radius);
-    padding:22px;display:flex;flex-direction:column;gap:14px;position:relative;overflow:hidden;
+    position:relative;overflow:hidden;
   }
   .card::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,var(--gold),transparent 70%)}
-  .card-top{display:flex;gap:16px;align-items:flex-start}
+  .card.open{border-color:var(--line)}
+
+  /* kepala kartu — ini tampilan awalnya */
+  .card-head{
+    width:100%;display:flex;gap:16px;align-items:center;text-align:left;
+    background:none;border:0;color:inherit;cursor:pointer;padding:20px 22px;
+  }
   .icon{
     flex:0 0 auto;width:60px;height:60px;border-radius:16px;display:grid;place-items:center;
     background:radial-gradient(circle at 30% 25%,rgba(255,217,122,.35),rgba(242,193,78,.1));
     border:1px solid var(--line);color:var(--gold2);
   }
   .icon svg{width:32px;height:32px}
-  .card h3{font-family:"Bricolage Grotesque",sans-serif;font-size:1.35rem;line-height:1.15;margin:2px 0 4px}
-  .meta{font-family:"IBM Plex Mono",monospace;font-size:.8rem;color:var(--faint)}
+  .head-text{flex:1;min-width:0}
+  .title{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:1.35rem;line-height:1.15;display:block}
+  .meta{font-family:"IBM Plex Mono",monospace;font-size:.8rem;color:var(--faint);display:block;margin-top:4px}
+  .head-side{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
   .badge{
-    margin-left:auto;flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;
+    display:inline-flex;align-items:center;gap:6px;
     font-size:.78rem;font-weight:800;border-radius:999px;padding:6px 11px;white-space:nowrap;
   }
   .badge::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
   .badge.ok{background:rgba(95,214,139,.14);color:var(--ok)}
   .badge.wait{background:rgba(255,180,84,.14);color:var(--wait)}
   .badge.tool{background:rgba(124,199,255,.14);color:var(--tool)}
+  .chev{
+    width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+    border:1px solid var(--line);color:var(--gold2);transition:transform .25s ease;
+  }
+  .card.open .chev{transform:rotate(180deg)}
+
+  /* detail — muncul pas kartu dipencet */
+  .detail{display:none;padding:2px 22px 22px;flex-direction:column;gap:14px}
+  .card.open .detail{display:flex;animation:detailIn .25s ease}
+  @keyframes detailIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
   .desc{color:var(--muted);margin:0;font-size:.97rem}
   .desc strong{color:var(--ink)}
   ul.feats{list-style:none;margin:0;padding:0;display:grid;gap:8px}
@@ -120,18 +138,47 @@
     border-radius:12px;padding:11px 14px;font-size:.9rem;color:#ffd9a8;
   }
   .note b{color:var(--wait)}
-  .card-foot{margin-top:auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-top:4px}
-  .ask{
-    border:1px solid var(--line);background:rgba(242,193,78,.1);color:var(--gold2);
-    border-radius:999px;padding:10px 18px;font-weight:800;font-size:.92rem;cursor:pointer;min-height:44px;
-    display:inline-flex;align-items:center;gap:8px;
+
+  /* screenshot preview */
+  .preview-label{
+    font-family:"IBM Plex Mono",monospace;font-size:.78rem;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--gold2);margin:4px 0 0;
   }
-  .ask:active{transform:translateY(1px)}
-  .foot-hint{color:var(--faint);font-size:.85rem}
+  .shots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:500px}
+  .shot{
+    margin:0;aspect-ratio:9/16;border:1px dashed var(--line-soft);border-radius:14px;
+    display:grid;place-items:center;text-align:center;padding:10px;
+    color:var(--faint);font-size:.8rem;line-height:1.4;overflow:hidden;
+    background:rgba(11,16,38,.45);
+  }
+  .shot svg{display:block;margin:0 auto 6px;opacity:.7}
+  .shot img{width:100%;height:100%;object-fit:cover;display:block;border-radius:14px}
+  .shot:has(img){border-style:solid;padding:0}
+
+  /* tombol download */
+  .download{
+    width:100%;justify-content:center;font-size:1rem;font-weight:800;
+    padding:14px 20px;min-height:52px;margin-top:2px;
+  }
+  .download.pending{
+    background:rgba(22,29,66,.7);color:var(--muted);
+    border:1px dashed var(--line-soft);
+  }
   .empty{display:none;text-align:center;color:var(--muted);padding:40px 16px;border:1px dashed var(--line-soft);border-radius:var(--radius)}
   .empty.show{display:block}
 
-  /* ---------- private panel ---------- */
+  @media(max-width:560px){
+    .card-head{padding:16px;gap:12px;flex-wrap:wrap}
+    .icon{width:52px;height:52px;border-radius:14px}
+    .icon svg{width:28px;height:28px}
+    .head-text{flex:1 1 calc(100% - 70px)}
+    .title{font-size:1.18rem}
+    .head-side{flex-direction:row;align-items:center;justify-content:space-between;width:100%;padding-left:64px}
+    .badge{font-size:.72rem;padding:5px 9px}
+    .detail{padding:2px 16px 18px}
+  }
+
+  /* ---------- cara download ---------- */
   .private{
     margin-top:34px;border:1px solid var(--line);border-radius:24px;overflow:hidden;
     background:
@@ -166,15 +213,15 @@
   footer{margin-top:48px;padding-top:22px;border-top:1px solid var(--line-soft);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between;color:var(--faint);font-size:.88rem}
   .toast-mark{font-family:"IBM Plex Mono",monospace;color:var(--gold2)}
 
-  .copied{
+  .toast{
     position:fixed;left:50%;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     transform:translate(-50%,16px);opacity:0;pointer-events:none;transition:.25s ease;
     background:var(--gold);color:#2a1e05;font-weight:800;border-radius:999px;
     padding:12px 20px;font-size:.92rem;box-shadow:0 12px 32px rgba(0,0,0,.45);z-index:10;
     max-width:calc(100vw - 32px);text-align:center;
   }
-  .copied.show{opacity:1;transform:translate(-50%,0)}
-  @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -191,10 +238,10 @@
       <div>
         <div class="brandline">Katalog karya</div>
         <h1>Showcase Mod<br><span class="gold">KaitoKiD</span></h1>
-        <p class="lede">Kumpulan hasil mod buatanku — dari game yang diterjemahin full Bahasa Indonesia sampai tool modding bikinan sendiri. <strong>Showcase-nya publik, file APK-nya tetap pribadi.</strong></p>
+        <p class="lede">Kumpulan hasil mod buatanku — dari game yang diterjemahin full Bahasa Indonesia sampai tool modding bikinan sendiri. <strong>Ketuk kartunya buat lihat keterangan, fitur, preview, dan tombol download-nya.</strong></p>
         <div class="hero-cta">
           <a class="btn primary" href="#katalog">Lihat katalog</a>
-          <a class="btn" href="#download-pribadi">Cara ambil file</a>
+          <a class="btn" href="#cara-download">Cara download</a>
         </div>
       </div>
       <div class="moon-art" aria-hidden="true">
@@ -229,7 +276,7 @@
     <div class="toolbar">
       <div>
         <h2>Katalog mod</h2>
-        <p>Statusnya jujur ya — mana yang sudah terkonfirmasi jalan, mana yang masih nunggu tes di HP.</p>
+        <p>Awalnya ringkas aja — ketuk kartu buat buka detailnya. Statusnya jujur ya, mana yang sudah terkonfirmasi jalan, mana yang masih nunggu tes di HP.</p>
       </div>
       <div class="chips" role="group" aria-label="Filter katalog">
         <button class="chip" data-filter="all" aria-pressed="true">Semua</button>
@@ -247,129 +294,194 @@
 
       <!-- 1. Game Dev Tycoon -->
       <article class="card featured" data-status="wait" data-search="game dev tycoon bahasa indonesia terjemahan chart riset penghasilan konsol splash toast">
-        <div class="card-top">
-          <div class="icon" aria-hidden="true">
+        <button class="card-head" type="button" aria-expanded="false">
+          <span class="icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="16" cy="11" r=".6" fill="currentColor"/><circle cx="18.4" cy="13.6" r=".6" fill="currentColor"/></svg>
+          </span>
+          <span class="head-text">
+            <span class="title">Game Dev Tycoon</span>
+            <span class="meta">v1.6.18 · build terakhir v47_MT</span>
+          </span>
+          <span class="head-side">
+            <span class="badge wait">Menunggu tes v47</span>
+            <span class="chev" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 9 7 7 7-7"/></svg></span>
+          </span>
+        </button>
+        <div class="detail">
+          <p class="desc">Mod paling niat sejauh ini: gamenya jadi <strong>full Bahasa Indonesia</strong>, progresnya dipercepat, tapi tantangannya tetap kerasa — review dan fans nggak diutak-atik.</p>
+          <ul class="feats">
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m4 12.5 5 5L20 6.5"/></svg>Bahasa Indonesia penuh — 1.684 teks diterjemahkan</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m4 12.5 5 5L20 6.5"/></svg>Riset instan, semua progress bar 2× lebih cepat</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m4 12.5 5 5L20 6.5"/></svg>Penghasilan penjualan game 10×, konsol juga 10×</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m4 12.5 5 5L20 6.5"/></svg>Chart KaitoKiD di dalam game — 66 topik, nama persis in-game</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m4 12.5 5 5L20 6.5"/></svg>Toast “Mod By KaitoKiD” + splash topi-bulan emas</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m4 12.5 5 5L20 6.5"/></svg>Penghasilan 10× di v45 sudah dikonfirmasi bekerja</li>
+          </ul>
+          <div class="note"><b>Status jujur:</b> v47_MT (chart lengkap 66 topik) belum dilaporkan hasil tesnya di perangkat.</div>
+          <p class="preview-label">Screenshot preview</p>
+          <!-- SCREENSHOT: ganti isi figure di bawah dengan <img src="LINK_GAMBAR" alt="Screenshot Game Dev Tycoon"> -->
+          <div class="shots">
+            <figure class="shot"><span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.5"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8.5 7 10 4h4l1.5 3"/></svg>Screenshot 1<br>belum ditambah</span></figure>
+            <figure class="shot"><span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.5"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8.5 7 10 4h4l1.5 3"/></svg>Screenshot 2<br>belum ditambah</span></figure>
+            <figure class="shot"><span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.5"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8.5 7 10 4h4l1.5 3"/></svg>Screenshot 3<br>belum ditambah</span></figure>
           </div>
-          <div>
-            <h3>Game Dev Tycoon</h3>
-            <div class="meta">v1.6.18 · build terakhir v47_MT</div>
-          </div>
-          <span class="badge wait">Menunggu tes v47</span>
-        </div>
-        <p class="desc">Mod paling niat sejauh ini: gamenya jadi <strong>full Bahasa Indonesia</strong>, progresnya dipercepat, tapi tantangannya tetap kerasa — review dan fans nggak diutak-atik.</p>
-        <ul class="feats">
-          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m4 12.5 5 5L20 6.5"/></svg>Bahasa Indonesia penuh — 1.684 teks diterjemahkan</li>
-          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m4 12.5 5 5L20 6.5"/></svg>Riset instan, semua progress bar 2× lebih cepat</li>
-          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m4 12.5 5 5L20 6.5"/></svg>Penghasilan penjualan game 10×, konsol juga 10×</li>
-          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m4 12.5 5 5L20 6.5"/></svg>Chart KaitoKiD di dalam game — 66 topik, nama persis in-game</li>
-          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m4 12.5 5 5L20 6.5"/></svg>Toast “Mod By KaitoKiD” + splash topi-bulan emas</li>
-          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m4 12.5 5 5L20 6.5"/></svg>Penghasilan 10× di v45 sudah dikonfirmasi bekerja</li>
-        </ul>
-        <div class="note"><b>Status jujur:</b> v47_MT (chart lengkap 66 topik) belum dilaporkan hasil tesnya di perangkat.</div>
-        <div class="card-foot">
-          <button class="ask" data-ask="Game Dev Tycoon v47_MT">Minta file ke Amani</button>
-          <span class="foot-hint">download pribadi, bukan link publik</span>
+          <!-- LINK DOWNLOAD: ganti href="#" di bawah dengan link file Game Dev Tycoon -->
+          <a class="btn primary download" href="#" target="_blank" rel="noopener">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m0 0 4.5-4.5M12 14 7.5 9.5"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13A1.5 1.5 0 0 0 20 19.5V17"/></svg>
+            <span class="dl-label">Download</span>
+          </a>
         </div>
       </article>
 
       <!-- 2. Hometown FC -->
       <article class="card" data-status="ok" data-search="hometown fc sepak bola saldo triliun stadion fasilitas klub">
-        <div class="card-top">
-          <div class="icon" aria-hidden="true">
+        <button class="card-head" type="button" aria-expanded="false">
+          <span class="icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M5 20v-6l7-4 7 4v6"/><path d="M9 20v-4h6v4"/><circle cx="12" cy="6" r="2.4"/></svg>
+          </span>
+          <span class="head-text">
+            <span class="title">Hometown FC</span>
+            <span class="meta">mod saldo + fasilitas klub</span>
+          </span>
+          <span class="head-side">
+            <span class="badge ok">Terkonfirmasi</span>
+            <span class="chev" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 9 7 7 7-7"/></svg></span>
+          </span>
+        </button>
+        <div class="detail">
+          <p class="desc">Saldo awal langsung <strong>1 triliun</strong> dan sudah dikonfirmasi bekerja. Klubku jadi yang paling megah di liga.</p>
+          <ul class="feats">
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m4 12.5 5 5L20 6.5"/></svg>Saldo awal 1 triliun — terkonfirmasi jalan</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m4 12.5 5 5L20 6.5"/></svg>Stadion kapasitas 100.000, khusus klubku</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m4 12.5 5 5L20 6.5"/></svg>Semua fasilitas level 5, khusus klubku</li>
+          </ul>
+          <div class="note"><b>Catatan:</b> simulasi musim sekali klik belum bekerja, dan kupilih dibiarkan saja — jadi fitur itu nggak diklaim jadi.</div>
+          <p class="preview-label">Screenshot preview</p>
+          <!-- SCREENSHOT: ganti isi figure di bawah dengan <img src="LINK_GAMBAR" alt="Screenshot Hometown FC"> -->
+          <div class="shots">
+            <figure class="shot"><span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.5"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8.5 7 10 4h4l1.5 3"/></svg>Screenshot 1<br>belum ditambah</span></figure>
+            <figure class="shot"><span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.5"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8.5 7 10 4h4l1.5 3"/></svg>Screenshot 2<br>belum ditambah</span></figure>
+            <figure class="shot"><span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.5"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8.5 7 10 4h4l1.5 3"/></svg>Screenshot 3<br>belum ditambah</span></figure>
           </div>
-          <div>
-            <h3>Hometown FC</h3>
-            <div class="meta">mod saldo + fasilitas klub</div>
-          </div>
-          <span class="badge ok">Terkonfirmasi</span>
-        </div>
-        <p class="desc">Saldo awal langsung <strong>1 triliun</strong> dan sudah dikonfirmasi bekerja. Klubku jadi yang paling megah di liga.</p>
-        <ul class="feats">
-          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m4 12.5 5 5L20 6.5"/></svg>Saldo awal 1 triliun — terkonfirmasi jalan</li>
-          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m4 12.5 5 5L20 6.5"/></svg>Stadion kapasitas 100.000, khusus klubku</li>
-          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m4 12.5 5 5L20 6.5"/></svg>Semua fasilitas level 5, khusus klubku</li>
-        </ul>
-        <div class="note"><b>Catatan:</b> simulasi musim sekali klik belum bekerja, dan kupilih dibiarkan saja — jadi fitur itu nggak diklaim jadi.</div>
-        <div class="card-foot">
-          <button class="ask" data-ask="Hometown FC (saldo 1T + stadion 100rb)">Minta file ke Amani</button>
-          <span class="foot-hint">download pribadi</span>
+          <!-- LINK DOWNLOAD: ganti href="#" di bawah dengan link file Hometown FC -->
+          <a class="btn primary download" href="#" target="_blank" rel="noopener">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m0 0 4.5-4.5M12 14 7.5 9.5"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13A1.5 1.5 0 0 0 20 19.5V17"/></svg>
+            <span class="dl-label">Download</span>
+          </a>
         </div>
       </article>
 
       <!-- 3. Striker Saga -->
       <article class="card" data-status="wait" data-search="striker saga uang 100 juta gem server">
-        <div class="card-top">
-          <div class="icon" aria-hidden="true">
+        <button class="card-head" type="button" aria-expanded="false">
+          <span class="icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5 15.5 10 14.2 14h-4.4L8.5 10Z"/><path d="M12 3v4.5M20.6 9.5 15.5 10M17.5 19.5 14.2 14M6.5 19.5l3.3-5.5M3.4 9.5 8.5 10"/></svg>
+          </span>
+          <span class="head-text">
+            <span class="title">Striker Saga</span>
+            <span class="meta">v1.5.0 · build v2</span>
+          </span>
+          <span class="head-side">
+            <span class="badge wait">Menunggu tes</span>
+            <span class="chev" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 9 7 7 7-7"/></svg></span>
+          </span>
+        </button>
+        <div class="detail">
+          <p class="desc">Saldo dibuat <strong>besar tapi tetap realistis</strong> — bukan angka kartun 999.999.999, dan tetap berkurang normal pas dipakai belanja.</p>
+          <ul class="feats">
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m4 12.5 5 5L20 6.5"/></svg>Uang 100 juta, berkurang saat dipakai</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m4 12.5 5 5L20 6.5"/></svg>Gem nggak dimod — saldonya server-backed</li>
+          </ul>
+          <div class="note"><b>Status jujur:</b> build v2 sudah jadi, hasil tes di perangkat belum dilaporkan.</div>
+          <p class="preview-label">Screenshot preview</p>
+          <!-- SCREENSHOT: ganti isi figure di bawah dengan <img src="LINK_GAMBAR" alt="Screenshot Striker Saga"> -->
+          <div class="shots">
+            <figure class="shot"><span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.5"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8.5 7 10 4h4l1.5 3"/></svg>Screenshot 1<br>belum ditambah</span></figure>
+            <figure class="shot"><span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.5"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8.5 7 10 4h4l1.5 3"/></svg>Screenshot 2<br>belum ditambah</span></figure>
+            <figure class="shot"><span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.5"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8.5 7 10 4h4l1.5 3"/></svg>Screenshot 3<br>belum ditambah</span></figure>
           </div>
-          <div>
-            <h3>Striker Saga</h3>
-            <div class="meta">v1.5.0 · build v2</div>
-          </div>
-          <span class="badge wait">Menunggu tes</span>
-        </div>
-        <p class="desc">Saldo dibuat <strong>besar tapi tetap realistis</strong> — bukan angka kartun 999.999.999, dan tetap berkurang normal pas dipakai belanja.</p>
-        <ul class="feats">
-          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m4 12.5 5 5L20 6.5"/></svg>Uang 100 juta, berkurang saat dipakai</li>
-          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m4 12.5 5 5L20 6.5"/></svg>Gem nggak dimod — saldonya server-backed</li>
-        </ul>
-        <div class="note"><b>Status jujur:</b> build v2 sudah jadi, hasil tes di perangkat belum dilaporkan.</div>
-        <div class="card-foot">
-          <button class="ask" data-ask="Striker Saga v2 (uang 100jt)">Minta file ke Amani</button>
-          <span class="foot-hint">download pribadi</span>
+          <!-- LINK DOWNLOAD: ganti href="#" di bawah dengan link file Striker Saga -->
+          <a class="btn primary download" href="#" target="_blank" rel="noopener">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m0 0 4.5-4.5M12 14 7.5 9.5"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13A1.5 1.5 0 0 0 20 19.5V17"/></svg>
+            <span class="dl-label">Download</span>
+          </a>
         </div>
       </article>
 
       <!-- 4. Sandwich Life Simulator -->
       <article class="card" data-status="wait" data-search="sandwich life simulator gaji tagihan uang rp100 juta">
-        <div class="card-top">
-          <div class="icon" aria-hidden="true">
+        <button class="card-head" type="button" aria-expanded="false">
+          <span class="icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5C4 6 7.6 4 12 4s8 2 8 5.5c0 1.4-1 2-2.4 2H6.4C5 11.5 4 10.9 4 9.5Z"/><path d="M4 15c2.5 1.8 5-1.8 8 0s5.5 1.8 8 0"/><path d="M5 18.5h14"/></svg>
+          </span>
+          <span class="head-text">
+            <span class="title">Sandwich Life Simulator</span>
+            <span class="meta">v1.1.15 · build v2</span>
+          </span>
+          <span class="head-side">
+            <span class="badge wait">Menunggu tes</span>
+            <span class="chev" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 9 7 7 7-7"/></svg></span>
+          </span>
+        </button>
+        <div class="detail">
+          <p class="desc">Hidup jadi jauh lebih ringan: modal awal besar, gaji naik berkali lipat, tagihan rutin hampir nggak kerasa.</p>
+          <ul class="feats">
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m4 12.5 5 5L20 6.5"/></svg>Uang awal Rp100 juta</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m4 12.5 5 5L20 6.5"/></svg>Gaji 10× lipat</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m4 12.5 5 5L20 6.5"/></svg>Tagihan rutin cuma 1/10 dari aslinya</li>
+          </ul>
+          <div class="note"><b>Status jujur:</b> v2 belum dilaporkan hasil tesnya. Ada risiko layar blank setelah splash yang penyebabnya belum terbukti.</div>
+          <p class="preview-label">Screenshot preview</p>
+          <!-- SCREENSHOT: ganti isi figure di bawah dengan <img src="LINK_GAMBAR" alt="Screenshot Sandwich Life Simulator"> -->
+          <div class="shots">
+            <figure class="shot"><span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.5"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8.5 7 10 4h4l1.5 3"/></svg>Screenshot 1<br>belum ditambah</span></figure>
+            <figure class="shot"><span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.5"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8.5 7 10 4h4l1.5 3"/></svg>Screenshot 2<br>belum ditambah</span></figure>
+            <figure class="shot"><span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.5"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8.5 7 10 4h4l1.5 3"/></svg>Screenshot 3<br>belum ditambah</span></figure>
           </div>
-          <div>
-            <h3>Sandwich Life Simulator</h3>
-            <div class="meta">v1.1.15 · build v2</div>
-          </div>
-          <span class="badge wait">Menunggu tes</span>
-        </div>
-        <p class="desc">Hidup jadi jauh lebih ringan: modal awal besar, gaji naik berkali lipat, tagihan rutin hampir nggak kerasa.</p>
-        <ul class="feats">
-          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m4 12.5 5 5L20 6.5"/></svg>Uang awal Rp100 juta</li>
-          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m4 12.5 5 5L20 6.5"/></svg>Gaji 10× lipat</li>
-          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m4 12.5 5 5L20 6.5"/></svg>Tagihan rutin cuma 1/10 dari aslinya</li>
-        </ul>
-        <div class="note"><b>Status jujur:</b> v2 belum dilaporkan hasil tesnya. Ada risiko layar blank setelah splash yang penyebabnya belum terbukti.</div>
-        <div class="card-foot">
-          <button class="ask" data-ask="Sandwich Life Simulator v2">Minta file ke Amani</button>
-          <span class="foot-hint">download pribadi</span>
+          <!-- LINK DOWNLOAD: ganti href="#" di bawah dengan link file Sandwich Life Simulator -->
+          <a class="btn primary download" href="#" target="_blank" rel="noopener">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m0 0 4.5-4.5M12 14 7.5 9.5"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13A1.5 1.5 0 0 0 20 19.5V17"/></svg>
+            <span class="dl-label">Download</span>
+          </a>
         </div>
       </article>
 
       <!-- 5. KaitoKiD Modder -->
       <article class="card" data-status="tool" data-search="kaitokid modder tool inspect apk preset saldo deteksi uang splash toast sign resep">
-        <div class="card-top">
-          <div class="icon" aria-hidden="true">
+        <button class="card-head" type="button" aria-expanded="false">
+          <span class="icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.5a4.2 4.2 0 0 1 5.6-4L17.6 5l1.4 2.9 2.9-.6a4.2 4.2 0 0 1-5.4 4.2L8 20.2a2.1 2.1 0 0 1-3-3l8.7-8.5a4.2 4.2 0 0 1 .8-2.2Z"/></svg>
+          </span>
+          <span class="head-text">
+            <span class="title">KaitoKiD Modder</span>
+            <span class="meta">tool buatan sendiri · v8</span>
+          </span>
+          <span class="head-side">
+            <span class="badge tool">Tool sendiri</span>
+            <span class="chev" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 9 7 7 7-7"/></svg></span>
+          </span>
+        </button>
+        <div class="detail">
+          <p class="desc">Bukan mod game, tapi <strong>alat modding bikinanku sendiri</strong> — biar proses modding di HP jadi lebih gampang dan rapi.</p>
+          <ul class="feats">
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m4 12.5 5 5L20 6.5"/></svg>Inspect APK / .apks langsung dari HP</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m4 12.5 5 5L20 6.5"/></svg>Preset saldo + deteksi uang otomatis</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m4 12.5 5 5L20 6.5"/></svg>Ganti splash &amp; toast, sign ulang APK</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m4 12.5 5 5L20 6.5"/></svg>Pustaka resep mod yang bisa disimpan</li>
+          </ul>
+          <div class="note"><b>Status jujur:</b> tes v8 di perangkat belum dilaporkan.</div>
+          <p class="preview-label">Screenshot preview</p>
+          <!-- SCREENSHOT: ganti isi figure di bawah dengan <img src="LINK_GAMBAR" alt="Screenshot KaitoKiD Modder"> -->
+          <div class="shots">
+            <figure class="shot"><span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.5"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8.5 7 10 4h4l1.5 3"/></svg>Screenshot 1<br>belum ditambah</span></figure>
+            <figure class="shot"><span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.5"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8.5 7 10 4h4l1.5 3"/></svg>Screenshot 2<br>belum ditambah</span></figure>
+            <figure class="shot"><span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.5"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8.5 7 10 4h4l1.5 3"/></svg>Screenshot 3<br>belum ditambah</span></figure>
           </div>
-          <div>
-            <h3>KaitoKiD Modder</h3>
-            <div class="meta">tool buatan sendiri · v8</div>
-          </div>
-          <span class="badge tool">Tool sendiri</span>
-        </div>
-        <p class="desc">Bukan mod game, tapi <strong>alat modding bikinanku sendiri</strong> — biar proses modding di HP jadi lebih gampang dan rapi.</p>
-        <ul class="feats">
-          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m4 12.5 5 5L20 6.5"/></svg>Inspect APK / .apks langsung dari HP</li>
-          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m4 12.5 5 5L20 6.5"/></svg>Preset saldo + deteksi uang otomatis</li>
-          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m4 12.5 5 5L20 6.5"/></svg>Ganti splash &amp; toast, sign ulang APK</li>
-          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m4 12.5 5 5L20 6.5"/></svg>Pustaka resep mod yang bisa disimpan</li>
-        </ul>
-        <div class="note"><b>Status jujur:</b> tes v8 di perangkat belum dilaporkan.</div>
-        <div class="card-foot">
-          <button class="ask" data-ask="KaitoKiD Modder v8">Minta file ke Amani</button>
-          <span class="foot-hint">download pribadi</span>
+          <!-- LINK DOWNLOAD: ganti href="#" di bawah dengan link file KaitoKiD Modder -->
+          <a class="btn primary download" href="#" target="_blank" rel="noopener">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m0 0 4.5-4.5M12 14 7.5 9.5"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13A1.5 1.5 0 0 0 20 19.5V17"/></svg>
+            <span class="dl-label">Download</span>
+          </a>
         </div>
       </article>
 
@@ -377,16 +489,16 @@
     <div class="empty" id="empty">Nggak ada mod yang cocok sama pencarianmu. Coba kata lain ya.</div>
   </section>
 
-  <!-- DOWNLOAD PRIBADI -->
-  <section class="private" id="download-pribadi">
+  <!-- CARA DOWNLOAD -->
+  <section class="private" id="cara-download">
     <div class="lock" aria-hidden="true">
-      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2.5"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/><circle cx="12" cy="15.2" r="1.6" fill="currentColor" stroke="none"/></svg>
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m0 0 4.5-4.5M12 14 7.5 9.5"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13A1.5 1.5 0 0 0 20 19.5V17"/></svg>
     </div>
     <div>
-      <h2>Download-nya pribadi</h2>
-      <p>Halaman ini cuma showcase — <strong>nggak ada link download publik di sini</strong>. File APK terbaru tersimpan pribadi, tinggal minta lewat <strong>Amani</strong> atau ambil dari <strong>Library</strong>. Tombol “Minta file ke Amani” di tiap kartu nyalin teks permintaannya, tinggal tempel di chat.</p>
+      <h2>Cara download</h2>
+      <p><strong>Ketuk kartu mod yang kamu mau</strong>, detailnya kebuka — ada keterangan, daftar fitur, screenshot preview, dan tombol <strong>Download</strong> di paling bawah. Tekan tombolnya buat menuju link file-nya. Kalau tombolnya masih bertuliskan “link belum ditambah”, berarti link-nya belum dipasang.</p>
     </div>
-    <button class="btn primary" data-ask="file mod terbaru">Salin teks permintaan</button>
+    <a class="btn primary" href="#katalog">Buka katalog</a>
   </section>
 
   <!-- CARA NAMBAH -->
@@ -407,18 +519,18 @@
       <div class="step">
         <div class="num">3</div>
         <h3>Kartu ditambah</h3>
-        <p>Karya barunya masuk katalog ini lengkap dengan versi, fitur, dan status tesnya.</p>
+        <p>Karya barunya masuk katalog ini lengkap dengan versi, fitur, status tes, dan tombol download-nya.</p>
       </div>
     </div>
   </section>
 
   <footer>
-    <span>Showcase Mod KaitoKiD — katalog karya, file tetap pribadi.</span>
+    <span>Showcase Mod KaitoKiD — ketuk kartu buat detail &amp; download.</span>
     <span class="toast-mark">Mod By KaitoKiD</span>
   </footer>
 </main>
 
-<div class="copied" id="copied" role="status" aria-live="polite"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 (function(){
@@ -427,6 +539,22 @@
   var search = document.getElementById('search');
   var empty = document.getElementById('empty');
   var filter = 'all';
+
+  /* ketuk kepala kartu: buka/tutup detail (satu kartu terbuka dalam satu waktu) */
+  cards.forEach(function(card){
+    var head = card.querySelector('.card-head');
+    head.addEventListener('click', function(){
+      var willOpen = !card.classList.contains('open');
+      cards.forEach(function(c){
+        c.classList.remove('open');
+        c.querySelector('.card-head').setAttribute('aria-expanded', 'false');
+      });
+      if (willOpen) {
+        card.classList.add('open');
+        head.setAttribute('aria-expanded', 'true');
+      }
+    });
+  });
 
   function apply(){
     var q = (search.value || '').trim().toLowerCase();
@@ -452,32 +580,27 @@
   });
   search.addEventListener('input', apply);
 
-  var toast = document.getElementById('copied');
+  /* tombol download: kalau link-nya belum diisi (href masih "#"), kasih tahu dulu */
+  var toast = document.getElementById('toast');
   var timer = null;
   function showToast(msg){
     toast.textContent = msg;
-    toast.className = 'copied show';
+    toast.className = 'toast show';
     clearTimeout(timer);
-    timer = setTimeout(function(){ toast.className = 'copied'; }, 3200);
+    timer = setTimeout(function(){ toast.className = 'toast'; }, 3200);
   }
-
-  document.querySelectorAll('[data-ask]').forEach(function(btn){
-    btn.addEventListener('click', function(){
-      var text = 'Amani, kirim file ' + btn.getAttribute('data-ask') + ' yang terbaru ya.';
-      function done(){ showToast('Teks permintaan tersalin — tempel di chat Amani ya.'); }
-      function fallback(){
-        var ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed'; ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        try { document.execCommand('copy'); done(); }
-        catch(e){ showToast(text); }
-        document.body.removeChild(ta);
+  document.querySelectorAll('a.download').forEach(function(link){
+    var href0 = link.getAttribute('href');
+    if (!href0 || href0 === '#') {
+      link.classList.add('pending');
+      link.querySelector('.dl-label').textContent = 'Link download belum ditambah';
+    }
+    link.addEventListener('click', function(e){
+      var href = link.getAttribute('href');
+      if (!href || href === '#') {
+        e.preventDefault();
+        showToast('Link download-nya belum diisi.');
       }
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(done, fallback);
-      } else { fallback(); }
     });
   });
 })();
